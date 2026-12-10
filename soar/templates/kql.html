@@ -48,8 +48,8 @@ async function ai() {
   const r = await fetch('/api/ai/kql', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question: document.getElementById('ask').value})});
   const j = await r.json();
   if (j.error) { out.innerHTML = '<span class="err">' + esc(j.error) + '</span>'; return; }
-  q.value = j.query; out.innerHTML = (j.valid ? 'Validated: ran OK, ' + j.rows + ' row(s). ' : '<span class="err">Did not validate: ' + esc(j.engine_error || '') + '</span> ') +
-    'Attempts: ' + j.attempts + '. <b>Read it before trusting it</b> - then press Run.' + (j.explanation ? '<br>' + esc(j.explanation) : '');
+  q.value = j.query; out.innerHTML = (j.valid ? 'Checked: it runs on the lab data and returns ' + j.rows + ' row(s). ' : '<span class="err">Could not get a working query: ' + esc(j.engine_error || '') + '</span> ') +
+    '<b>Read it, then press Run</b> - the conclusions are yours.' + (j.explanation ? '<br>' + esc(j.explanation) : '');
 }
 (async () => {
   const s = await (await fetch('/api/schema')).json(); const el = document.getElementById('schema');

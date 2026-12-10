@@ -15,6 +15,7 @@ class FakeLLM:
         self.replies, self.calls = list(replies), []
 
     def chat(self, system, messages, max_tokens=2048, attempt=1):
+        self.system = system
         self.calls.append(messages[-1]["content"])
         return self.replies.pop(0)
 
@@ -110,3 +111,35 @@ def test_literal_values_are_fine_when_the_question_asks_for_them(monkeypatch, no
     q = '```kql\nprint decoded = base64_decode_tostring("SQBFAFgA")\n```'
     res = assistant.generate_query("kql", "decode this base64 string: SQBFAFgA", backend=FakeLLM([q]))
     assert res["valid"] and res["attempts"] == 1
+
+
+def test_helper_knows_the_lab_and_follow_ups(monkeypatch, no_schema):
+    monkeypatch.setattr(assistant, "run_query", lambda lang, q: [{"n": 1}])
+    llm = FakeLLM(["```kql\nSigninLogs | take 5\n```"])
+    assistant.generate_query("kql", "now only failures", backend=llm,
+                             history=[{"question": "sign-ins per user", "lang": "kql", "query": "SigninLogs | summarize count() by UserPrincipalName"}])
+    assert "query-writing helper" in llm.system and "Meridian Freight" in llm.system and "WS-FIN-07" in llm.system
+    assert "sign-ins per user" in llm.calls[0]  # earlier turn passed along for the follow-up
+
+
+def test_language_is_guessed_from_the_request():
+    from ai.context import guess_language
+    assert guess_language("failed sign-ins per IP") == "kql"
+    assert guess_language("in splunk, top processes by count") == "spl"
+    assert guess_language("tstats count by index") == "spl"
+    assert guess_language("sentinel query for index usage") == "kql"
+
+
+def test_cli_hides_result_rows_unless_asked(monkeypatch, capsys):
+    import argparse
+    monkeypatch.setattr(assistant, "get_backend", lambda *a, **k: FakeLLM([]))
+    monkeypatch.setattr(assistant, "_copy_to_clipboard", lambda text: False)
+    monkeypatch.setattr(assistant, "generate_query", lambda *a, **k: {
+        "query": "SigninLogs | take 1", "valid": True, "rows": 1, "attempts": 1, "engine_error": None,
+        "explanation": "", "preview": [{"UserPrincipalName": "SECRET-ROW"}]})
+    base = dict(spl=False, kql=False, to=None, no_run=False, backend="auto", model=None)
+    assistant.cli(argparse.Namespace(words=["failed", "sign-ins"], show=False, **base))
+    out = capsys.readouterr().out
+    assert "SigninLogs | take 1" in out and "SECRET-ROW" not in out and "Run it yourself" in out
+    assistant.cli(argparse.Namespace(words=["failed", "sign-ins"], show=True, **base))
+    assert "SECRET-ROW" in capsys.readouterr().out

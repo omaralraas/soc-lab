@@ -70,7 +70,8 @@ def kusto_schema() -> dict:
 def kql_context(question: str) -> str:
     s = kusto_schema()
     k = Kusto()
-    picked = _pick(question, KQL_HINTS, ["DeviceProcessEvents", "SecurityEvent"])
+    named = [t for t in list(s["tables"]) + ["Sysmon", "SystemEvents"] if re.search(rf"\b{t}\b", question)]
+    picked = list(dict.fromkeys(named + _pick(question, KQL_HINTS, [] if named else ["DeviceProcessEvents", "SecurityEvent"])))[:5]
     out = ["All tables: " + ", ".join(sorted(s["tables"])),
            "Functions (call like tables): Sysmon (parsed Sysmon events, EventID is int, other columns are strings), "
            "SystemEvents (System channel, e.g. 7045 ServiceName/ImagePath), _GetWatchlist('HighValueAssets'|'Identities')", ""]
@@ -114,7 +115,14 @@ def _spl_fields(index: str, sourcetype: str) -> list[str]:
 
 
 def spl_context(question: str) -> str:
-    picked = _pick(question, SPL_HINTS, [("sysmon", "sysmon:json"), ("wineventlog", "wineventlog:json")])
+    default_st = {"sysmon": "sysmon:json", "wineventlog": "wineventlog:json", "linux": "linux_secure",
+                  "web": "access_combined", "zeek": "zeek:conn", "suricata": "suricata:eve",
+                  "azure": "azure:aad:signin", "email": "ms:o365:reporting:messagetrace",
+                  "defender": "ms365:defender:incident:alerts"}
+    named = [(i, st or default_st.get(i, "")) for i, st in re.findall(r'index=(\w+)(?:\s+sourcetype="?([\w:]+))?', question)
+             if i in default_st]
+    picked = list(dict.fromkeys(named + _pick(question, SPL_HINTS, [] if named else
+                                              [("sysmon", "sysmon:json"), ("wineventlog", "wineventlog:json")])))[:5]
     out = ["Indexes/sourcetypes: sysmon=sysmon:json (Sysmon EventID 1,3,10,11,12,13,22), wineventlog=wineventlog:json "
            "(source=WinEventLog:Security|System|...Defender), linux=linux_secure, web=access_combined, "
            "zeek=zeek:conn|dns|http|ssl|ssh|files|notice, suricata=suricata:eve, azure=azure:aad:signin, "

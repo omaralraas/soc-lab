@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yaml
 
+from .context import ROLE, briefing, guess_language
 from .llm import get_backend
 from .schema import kql_context, spl_context
 
@@ -244,11 +245,21 @@ def _short(v, n=60) -> str:
 
 
 def generate_query(lang: str, question: str, run: bool = True, max_attempts: int = 4, backend=None,
-                   source_query: str | None = None, source_lang: str | None = None) -> dict:
+                   source_query: str | None = None, source_lang: str | None = None,
+                   history: list[dict] | None = None) -> dict:
+    """Write a query for `question`, check it on the real engine, repair it if needed.
+
+    `history` = earlier turns of a chat session ([{"question", "lang", "query"}]) so follow-ups like
+    "now only for WS-FIN-07" work.
+    """
     from labctl.engines import QueryError
     lang = lang.lower()
     llm = backend or get_backend()
-    ctx = kql_context(question) if lang == "kql" else spl_context(question)
+    # pick the schema from the whole conversation, so follow-ups ("now only failures") keep their tables
+    context_text = question + "".join(f" {h['question']} {h['query']}" for h in (history or [])[-3:])
+    if source_query:
+        context_text += " " + source_query
+    ctx = kql_context(context_text) if lang == "kql" else spl_context(context_text)
     mapping = ("\nSPL->KQL notes: SPL wildcards become endswith/startswith/contains (KQL == and =~ have no wildcards). "
                "Sysmon fields map to Defender columns: Image->FolderPath (FileName = just the exe), ParentImage->"
                "InitiatingProcessFolderPath / InitiatingProcessFileName, CommandLine->ProcessCommandLine, "
@@ -257,15 +268,20 @@ def generate_query(lang: str, question: str, run: bool = True, max_attempts: int
                "\nKQL->SPL notes: summarize -> stats, project -> table, endswith X -> field=\"*X\", has/contains -> "
                "\"*X*\". Defender columns map back to Sysmon fields (FolderPath->Image, ProcessCommandLine->CommandLine, "
                "DeviceName->Computer)." if source_query else "")
+    earlier = ""
+    if history:
+        earlier = "Earlier in this session (the new request may build on these):\n" + "\n".join(
+            f"- request: {h['question']}\n  {h['lang'].upper()} query:\n```\n{h['query']}\n```" for h in history[-3:]) + "\n\n"
     task = (f"Translate this {source_lang.upper()} query to {lang.upper()} (same logic, same output columns where "
             f"possible):\n```\n{source_query}\n```\nWhat it is for: {question}{mapping}" if source_query else
-            f"Question: {question}")
+            f"{earlier}Request: {question}")
+    system = f"{ROLE}\n\n{SYSTEM[lang]}\n\n{briefing()}"
     messages = [{"role": "user", "content": f"Schema and sample data:\n{ctx}\n\n{task}"}]
     result = {"backend": llm.name, "model": llm.model, "query": "", "valid": False, "rows": 0, "attempts": 0,
               "engine_error": None, "explanation": "", "preview": []}
     empty_warnings = 0
     for attempt in range(1, max_attempts + 1):
-        reply = llm.chat(SYSTEM[lang], messages, attempt=attempt)
+        reply = llm.chat(system, messages, attempt=attempt)
         query, explanation = _extract(reply)
         result.update(query=query, explanation=explanation, attempts=attempt)
         fake = FABRICATED[lang].search(query)
@@ -288,7 +304,7 @@ def generate_query(lang: str, question: str, run: bool = True, max_attempts: int
             continue
         except QueryError as e:
             result["engine_error"] = str(e)[:1500]
-            hint = repair_hint(lang, query, question, str(e))
+            hint = repair_hint(lang, query, context_text, str(e))
             messages += [{"role": "assistant", "content": reply},
                          {"role": "user", "content": f"The engine rejected it with this error:\n{str(e)[:1500]}\n"
                                                      f"{hint}\nFix the query. Use only the provided tables/fields."}]
@@ -298,7 +314,7 @@ def generate_query(lang: str, question: str, run: bool = True, max_attempts: int
             return result
         empty_warnings += 1
         diag = diagnose_empty_spl(query) if lang == "spl" else diagnose_empty_kql(query)
-        hint = (diag + " " + repair_hint(lang, query, question, None)).strip()
+        hint = (diag + " " + repair_hint(lang, query, context_text, None)).strip()
         if diag:  # we know where the rows vanish: no "maybe 0 is right" escape hatch
             fb = (f"It ran but returned 0 rows. {hint}\nRe-read the question: {question}\n"
                   "Rewrite that stage so it answers the question.")
@@ -423,47 +439,108 @@ def summarize_case(case: dict, backend=None) -> str:
 
 
 # ----------------------------------------------------------------------------- CLI
+ACTIONS = ("spl", "kql", "translate", "explain", "triage", "playbook", "chat")
+
+
 def cli(a) -> int:
     from .llm import LLMError
+    words = list(a.words)
+    action = words[0].lower() if words[0].lower() in ACTIONS else "ask"
+    text = " ".join(words[1:] if action != "ask" else words).strip()
+    if action not in ("chat",) and not text:
+        print('Tell me what you want, e.g.:  lab ai "failed sign-ins per IP address"')
+        return 1
     try:
         llm = get_backend(a.backend, a.model)
     except LLMError as e:
         print(e)
         return 1
-    print(f"[backend: {llm.name} / {llm.model}]")
-    if a.action in ("spl", "kql"):
-        res = generate_query(a.action, a.text, run=not a.no_run, backend=llm)
-        _show(a.action, res)
+    print(f"[query helper: {llm.name} / {llm.model}]")
+    if action in ("ask", "spl", "kql"):
+        lang = action if action != "ask" else ("spl" if a.spl else "kql" if a.kql else guess_language(text))
+        res = generate_query(lang, text, run=not a.no_run, backend=llm)
+        _show(lang, res, show_rows=a.show)
         return 0 if res["valid"] in (True, None) else 1
-    if a.action == "translate":
-        target = a.to or ("kql" if "index=" in a.text or a.text.lstrip().startswith("|") else "spl")
+    if action == "chat":
+        return chat(llm, default_lang="spl" if a.spl else "kql", show_rows=a.show)
+    if action == "translate":
+        target = a.to or ("kql" if "index=" in text or text.lstrip().startswith("|") else "spl")
         src = "spl" if target == "kql" else "kql"
-        res = generate_query(target, "same as the source query", run=not a.no_run, backend=llm, source_query=a.text,
+        res = generate_query(target, "same as the source query", run=not a.no_run, backend=llm, source_query=text,
                              source_lang=src)
-        _show(target, res)
+        _show(target, res, show_rows=a.show)
         return 0 if res["valid"] in (True, None) else 1
-    if a.action == "explain":
-        print(explain(a.text, llm))
-    elif a.action == "triage":
-        print(triage(a.text, llm))
-    elif a.action == "playbook":
-        res = draft_playbook(a.text, llm)
+    if action == "explain":
+        print(explain(text, llm))
+    elif action == "triage":
+        print(triage(text, llm))
+    elif action == "playbook":
+        res = draft_playbook(text, llm)
         print(res["yaml"])
         print(f"\nValid draft saved to {res['path']} - review it, then move it to soar/playbooks/ to activate."
               if res["valid"] else "\nDraft did NOT validate:\n- " + "\n- ".join(res["errors"]))
     return 0
 
 
-def _show(lang: str, res: dict) -> None:
-    print(f"\n{lang.upper()} (attempts: {res['attempts']}):\n\n{res['query']}\n")
+def chat(llm, default_lang: str = "kql", show_rows: bool = False) -> int:
+    """Interactive helper: keeps the last few requests so follow-ups work."""
+    print("Query helper - say what you want to look at. Follow-ups build on earlier queries.\n"
+          "  start a line with 'spl:' or 'kql:' to pick the language (sticky), 'new' to forget history, 'exit' to quit")
+    lang, history = default_lang, []
+    while True:
+        try:
+            line = input(f"\n{lang}> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if not line:
+            continue
+        if line.lower() in ("exit", "quit", "q"):
+            return 0
+        if line.lower() == "new":
+            history = []
+            print("(history cleared)")
+            continue
+        m = re.match(r"^(spl|kql)\s*:\s*(.*)$", line, re.I)
+        if m:
+            lang, line = m.group(1).lower(), m.group(2).strip()
+            if not line:
+                continue
+        res = generate_query(lang, line, backend=llm, history=history)
+        _show(lang, res, show_rows=show_rows, footer=False)
+        if res["query"]:
+            history.append({"question": line, "lang": lang, "query": res["query"]})
+
+
+def _copy_to_clipboard(text: str) -> bool:
+    import subprocess
+    import sys
+    try:
+        if sys.platform == "win32":
+            subprocess.run(["clip"], input=text.encode("utf-16"), check=True, timeout=5)
+            return True
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return False
+
+
+def _show(lang: str, res: dict, show_rows: bool = False, footer: bool = True) -> None:
+    print(f"\n{lang.upper()}:\n\n{res['query']}\n")
     if res.get("explanation"):
         print(res["explanation"])
+    where = ("http://localhost:5000/kql (Logs console) or  .\\lab kql '<query>'" if lang == "kql"
+             else "Splunk http://localhost:8000 (time: All time) or  .\\lab spl '<query>'")
     if res["valid"] is None:
-        print("(not executed: --no-run)")
+        print("\n(not checked: --no-run)")
     elif res["valid"]:
-        print(f"\nValidated on the engine: {res['rows']} row(s).")
-        for r in res["preview"][:5]:
-            print("  ", {k: v for k, v in list(r.items())[:6]})
+        print(f"\nChecked: it runs on the lab data and returns {res['rows']} row(s)"
+              f"{' after ' + str(res['attempts']) + ' tries' if res['attempts'] > 1 else ''}. Run it yourself in {where}")
+        if show_rows:
+            for r in res["preview"][:5]:
+                print("  ", {k: v for k, v in list(r.items())[:6]})
     else:
-        print(f"\nDid NOT validate: {res['engine_error']}")
-    print("\nReview the query before trusting it - the model can be wrong in ways that still return rows.")
+        print(f"\nCould NOT get a working query ({res['engine_error']}). Use it as a starting point, or rephrase.")
+    if res["query"] and _copy_to_clipboard(res["query"]):
+        print("(copied to clipboard)")
+    if footer:
+        print("Read it before you trust it: a query can run, return rows and still be wrong.")

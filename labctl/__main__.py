@@ -275,11 +275,16 @@ def main(argv=None):
     s = sub.add_parser("facts", help="print the scenario ground truth (spoilers!)")
     s.add_argument("--all", action="store_true")
     s.set_defaults(func=cmd_facts)
-    s = sub.add_parser("ai", help="AI assistant: write/explain/translate SPL+KQL, draft playbooks")
-    s.add_argument("action", choices=["spl", "kql", "explain", "translate", "playbook", "triage"])
-    s.add_argument("text", help="question, query, or alert JSON/description")
+    s = sub.add_parser("ai", help='AI query helper: lab ai "what you want" | lab ai chat | lab ai explain|translate|triage|playbook ...',
+                       description='Describe what you want to look at and get a working query back (it is checked on the '
+                                   'lab data, then copied to your clipboard - you run it). Examples:  '
+                                   'lab ai "failed sign-ins per IP"   lab ai --spl "top processes by count"   lab ai chat')
+    s.add_argument("words", nargs="+", help='your request, or an action (spl, kql, chat, explain, translate, triage, playbook) followed by text')
+    s.add_argument("--spl", action="store_true", help="answer in SPL")
+    s.add_argument("--kql", action="store_true", help="answer in KQL (default unless you mention Splunk)")
+    s.add_argument("--show", action="store_true", help="also print the first result rows")
     s.add_argument("--to", choices=["spl", "kql"], help="target language for translate")
-    s.add_argument("--no-run", action="store_true", help="don't execute/validate the query")
+    s.add_argument("--no-run", action="store_true", help="don't check the query on the engine")
     s.add_argument("--backend", choices=["ollama", "anthropic", "auto"], default="auto")
     s.add_argument("--model")
     s.set_defaults(func=cmd_ai)
