@@ -29,20 +29,31 @@ See [docs/setup-windows.md](docs/setup-windows.md) for the hypervisor/VirtualBox
 ```powershell
 cd C:\Users\omara\soc-lab
 .\lab doctor              # checks Docker, memory, ports, images (first run creates .venv)
-.\lab start splunk        # generate data + run Zeek/Suricata + start Splunk + load it   (~5 min first time)
-.\lab up soar             # SOAR + KQL console on http://localhost:5000 (always-on container)
+.\lab lesson start 00     # starts exactly what lesson 00 needs and prepares its data (~5 min the first time)
 ```
 
-Then open **http://localhost:8000** (Splunk, `admin` / `SocLab!2026`) and start with
-[exercises/00-setup-and-tour.md](exercises/00-setup-and-tour.md).
+Then open [lessons/00-setup-and-tour.md](lessons/00-setup-and-tour.md).
+
+### One command in, one command out
+
+Every lesson starts and ends the same way:
+
+```powershell
+.\lab lesson start 03     # stops services this lesson doesn't use, creates its data, starts what it needs
+#   ... do the lesson ...
+.\lab lesson stop 03      # stops them, resets lesson state (SOAR cases, live-attack containers), frees memory
+```
+
+* `.\lab lesson list` shows every lesson and the services it starts.
+* `.\lab lesson stop 03 --wipe` also deletes the stored data, so the next start rebuilds everything from scratch.
+* `.\lab lesson stop` (no number) stops every lab service.
 
 On Linux/macOS/WSL use `./lab` instead of `.\lab`.
 
-### Memory: what runs, and switching stacks
+### Memory, and running stacks by hand
 
-Your laptop has 16 GB of RAM and Docker gets 10 GB. Everything together (Splunk, KQL, Wazuh, SOAR, idle AI)
-uses about 5 GB. That fits, but leaves Windows little room while the AI model is answering or Splunk is
-loading. If the laptop feels slow, stop what the current module doesn't need:
+Your laptop has 16 GB of RAM and Docker gets 10 GB. `lab lesson start` runs only what a lesson needs, so
+you rarely need these. To manage a stack yourself:
 
 | Stack | RAM | Start | Stop |
 |---|---|---|---|
@@ -71,27 +82,30 @@ These are lab-only defaults, bound to `127.0.0.1`. Don't reuse them anywhere rea
 
 ## Curriculum
 
-Work through these in order. Each exercise has tasks, hints and an answer key in `solutions/`
-(every query in the answer keys is tested against the engines). Plan for roughly 40–60 hours in total.
+Work through these in order. Each lesson is a guided walkthrough written for someone who knows only the
+basics. Every step explains **the idea**, **what we're going to do**, shows the exact command with the **real
+output** from your lab, explains **what just happened**, breaks the command down **piece by piece**, and
+says **how it leads to the next step**. Each lesson ends with a few practice challenges (answers hidden
+until you click). Every query in the lessons is tested against the engines. Plan for roughly 40–60 hours.
 
 | # | Module | Main tools |
 |---|---|---|
-| 00 | [Setup and lab tour](exercises/00-setup-and-tour.md) | lab CLI, Docker |
-| 01 | [Git and GitHub](exercises/01-git-and-github.md) | git, GitHub |
-| 02 | [Windows telemetry and Sysmon](exercises/02-windows-telemetry-sysmon.md) | Sysmon, Windows events |
-| 03 | [Splunk SPL triage](exercises/03-splunk-spl-triage.md) | Splunk, SPL |
-| 04 | [KQL for Sentinel and Defender XDR](exercises/04-kql-sentinel-defender.md) | KQL |
-| 05 | [Zeek network forensics](exercises/05-zeek-network-forensics.md) | Zeek |
-| 06 | [Suricata IDS](exercises/06-suricata-ids.md) | Suricata |
-| 07 | [RITA beacon hunting](exercises/07-rita-beacon-hunting.md) | RITA |
-| 08 | [Wazuh HIDS (+ live attack)](exercises/08-wazuh-hids.md) | Wazuh |
-| 09 | [Sigma detection engineering](exercises/09-sigma-detection-engineering.md) | Sigma, SPL, KQL |
-| 10 | [YARA](exercises/10-yara.md) | YARA |
-| 11 | [MITRE ATT&CK mapping](exercises/11-mitre-attack.md) | ATT&CK Navigator |
-| 12 | [SOAR playbooks](exercises/12-soar-playbooks.md) | custom SOAR |
-| 13 | [AI-assisted SPL/KQL](exercises/13-ai-assisted-spl-kql.md) | Ollama / Claude |
-| 14 | [Detection-as-code, pytest and CI](exercises/14-detection-as-code-pytest-ci.md) | pytest, GitHub Actions |
-| 15 | [Capstone: incident response report](exercises/15-capstone-incident-response.md) | everything |
+| 00 | [Setup and lab tour](lessons/00-setup-and-tour.md) | lab CLI, Docker |
+| 01 | [Git and GitHub](lessons/01-git-and-github.md) | git, GitHub |
+| 02 | [Windows telemetry and Sysmon](lessons/02-windows-telemetry-sysmon.md) | Sysmon, Windows events |
+| 03 | [Splunk SPL triage](lessons/03-splunk-spl-triage.md) | Splunk, SPL |
+| 04 | [KQL for Sentinel and Defender XDR](lessons/04-kql-sentinel-defender.md) | KQL |
+| 05 | [Zeek network forensics](lessons/05-zeek-network-forensics.md) | Zeek |
+| 06 | [Suricata IDS](lessons/06-suricata-ids.md) | Suricata |
+| 07 | [RITA beacon hunting](lessons/07-rita-beacon-hunting.md) | RITA |
+| 08 | [Wazuh HIDS (+ live attack)](lessons/08-wazuh-hids.md) | Wazuh |
+| 09 | [Sigma detection engineering](lessons/09-sigma-detection-engineering.md) | Sigma, SPL, KQL |
+| 10 | [YARA](lessons/10-yara.md) | YARA |
+| 11 | [MITRE ATT&CK mapping](lessons/11-mitre-attack.md) | ATT&CK Navigator |
+| 12 | [SOAR playbooks](lessons/12-soar-playbooks.md) | custom SOAR |
+| 13 | [AI-assisted SPL/KQL](lessons/13-ai-assisted-spl-kql.md) | Ollama / Claude |
+| 14 | [Detection-as-code, pytest and CI](lessons/14-detection-as-code-pytest-ci.md) | pytest, GitHub Actions |
+| 15 | [Capstone: incident response report](lessons/15-capstone-incident-response.md) | everything |
 
 Cheat sheets: [SPL](docs/cheatsheets/spl.md) · [KQL](docs/cheatsheets/kql.md) ·
 [SPL ↔ KQL](docs/cheatsheets/spl-vs-kql.md) · [Windows / Sysmon event IDs](docs/cheatsheets/windows-sysmon-events.md) ·
@@ -165,7 +179,7 @@ soar/            SOAR engine, playbooks (soar/playbooks/*.yml), web console
 ai/              AI assistant (grounding, validation, repair hints)
 detections/      sigma/  suricata/  zeek/  wazuh/  yara/  sentinel/  generated/ (SPL+KQL from Sigma)
 stacks/          docker compose + config per stack (splunk, kusto, wazuh, rita, network, ai)
-exercises/  solutions/      the curriculum and answer keys
+lessons/         the curriculum: 16 guided, beginner-friendly walkthroughs
 tests/           pytest: unit + engine-backed detection tests (expectations.yml)
 docs/            setup, architecture, cheat sheets, templates, ATT&CK coverage
 data/out/        generated data (git-ignored; rebuild with lab generate)
@@ -182,7 +196,7 @@ data/out/        generated data (git-ignored; rebuild with lab generate)
 `.github/workflows/ci.yml` runs lint, Sigma, YARA and unit tests on every push. It also runs the
 detections against real Zeek, Suricata and Kusto engines (Splunk on `main`), and
 `wazuh.yml` tests the Wazuh rules. CI starts working once you push the repo to GitHub
-([exercise 14](exercises/14-detection-as-code-pytest-ci.md)).
+([lesson 14](lessons/14-detection-as-code-pytest-ci.md)).
 
 ## When something breaks
 

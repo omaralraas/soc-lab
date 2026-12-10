@@ -1,6 +1,6 @@
 <!-- SOC lab custom decoders. Windows events arrive as JSON (localfile log_format json) and use
      Wazuh's built-in JSON decoder, so no custom decoder is needed for them.
-     Add your own decoders here (exercise 08), e.g. for an application log. -->
+     Add your own decoders here (lesson 08), e.g. for an application log. -->
 <decoder name="soclab-placeholder">
   <prematch>^SOCLAB-PLACEHOLDER-NEVER-MATCHES </prematch>
 </decoder>

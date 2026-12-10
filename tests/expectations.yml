@@ -20,7 +20,7 @@ sigma:
   proc_creation_win_wevtutil_clear_log:           {splunk: 1, kusto: 1}
   registry_set_win_run_key_user_path:             {splunk: 1, kusto: 1}   # OneDrive's Run key is filtered out
   # The microsoft_xdr pipeline maps registry_set to all of DeviceRegistryEvents (no ActionType filter),
-  # so KQL also returns the attacker's RegistryKeyDeleted clean-up event. Exercise 09 discusses this.
+  # so KQL also returns the attacker's RegistryKeyDeleted clean-up event. Lesson 09 discusses this.
   registry_set_win_uac_bypass_ms_settings:        {splunk: 2, kusto: 3}
   win_security_audit_log_cleared:                 {splunk: 1, kusto: 1}
   win_security_member_added_privileged_group:     {splunk: 1, kusto: 1}

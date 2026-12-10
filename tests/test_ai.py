@@ -82,7 +82,7 @@ def test_local_model_answers_everyday_questions(question, expected):
     """Everyday analyst questions the local model answers reliably (deterministic first attempt).
 
     Harder multi-step logic (e.g. "count accounts per IP, then filter") can defeat a 7B model even with
-    the repair hints - exercise 13 shows that failure mode on purpose. Judge AI output, don't trust it.
+    the repair hints - lesson 13 shows that failure mode on purpose. Judge AI output, don't trust it.
     """
     res = assistant.generate_query("kql", question)
     assert res["valid"] and any(expected in str(r).lower() for r in res["preview"]), res["query"]

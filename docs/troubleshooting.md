@@ -7,7 +7,7 @@ Run `.\lab doctor` first. It checks Docker, memory, `vm.max_map_count`, images a
 | Docker never says "Engine running"; `HCS_E_HYPERV_NOT_INSTALLED` | Hypervisor off. See [setup-windows.md](setup-windows.md#1-the-hypervisor-must-be-on). |
 | Laptop crawls, containers restart | Too many stacks at once. `.\lab status`, then `.\lab down wazuh` (or splunk/kusto). |
 | `lab start splunk` waits a long time | First start takes 3–5 min (Ansible provisioning). `docker logs -f soclab-splunk` |
-| Splunk search finds the index but no fields | Check sourcetype/props. Windows JSON relies on the `[source::WinEventLog...]` override in `stacks/splunk/apps/soclab/default/props.conf` (exercise 03). |
+| Splunk search finds the index but no fields | Check sourcetype/props. Windows JSON relies on the `[source::WinEventLog...]` override in `stacks/splunk/apps/soclab/default/props.conf` (lesson 03). |
 | Splunk says data is already loaded | `.\lab load splunk --force` wipes the lab indexes and reloads. |
 | Splunk license expired (after 60 days) | Settings → Licensing → change to **Free** (no alerts/auth), or request a free 6-month Splunk developer license, or `.\lab down splunk --wipe` and start again. |
 | KQL: `Failed to resolve table` | Stack up but not loaded: `.\lab load kusto`. |

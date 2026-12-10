@@ -67,4 +67,4 @@ Response actions are simulated. They write to `soar/state/` and log the real API
   SOAR logic, AI loop with a fake model.
 * Engine-backed (markers `splunk`, `kusto`, `network`, `wazuh`, `ai`): every Sigma rule's hit count on
   both SIEMs (`tests/expectations.yml`), every Suricata rule fires, Zeek notices, Wazuh rules through
-  logtest, and every query in `solutions/`.
+  logtest, and every query in `lessons/`.

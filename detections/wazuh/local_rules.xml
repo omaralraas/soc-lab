@@ -148,7 +148,7 @@
 
 <!-- SSH: Wazuh's built-in rules already cover this scenario - 5760/5710 (failures), 5763/5712
      (brute force, triggers active response) and 40112 "Multiple authentication failures followed by a
-     success". Exercise 08 asks you to find them with logtest before writing your own. -->
+     success". Lesson 08 shows how to find them with logtest before writing your own. -->
 
 <group name="soclab,syscheck,">
   <!-- Live lab (lab wazuh attack): FIM sees a script land in the web upload folder -->

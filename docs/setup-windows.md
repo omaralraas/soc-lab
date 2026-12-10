@@ -5,7 +5,7 @@
 * Windows 11 (Home is fine), 16 GB RAM, about 25 GB free disk space for Docker images
 * **Docker Desktop** with the WSL2 backend
 * Python 3.11+ (`py -3.12`). The `.\lab` launcher creates its own `.venv` on first run.
-* Git (and the GitHub CLI `gh` for exercise 14)
+* Git (and the GitHub CLI `gh` for lesson 14)
 * Optional: an NVIDIA GPU for the local AI model (an RTX 3060 6 GB works well)
 
 ## 1. The hypervisor must be on

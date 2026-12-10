@@ -36,6 +36,6 @@ website gets visitors and the occasional scanner.
 
 Triage the alerts, find out what really happened, scope each incident (hosts, users, accounts,
 data), contain it, and write it up. The exercises walk you through it tool by tool. The capstone
-(exercise 15) asks for the full incident report.
+(lesson 15) asks for the full incident report.
 
 Want to cheat? `lab facts` prints the ground truth. Try not to.
