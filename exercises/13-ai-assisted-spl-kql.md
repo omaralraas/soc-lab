@@ -5,8 +5,12 @@ Use an LLM to draft queries and playbooks faster, and learn the habits that keep
 in real schema, validate on the real engine, and review everything a human would sign off.
 
 ## You will use
-- `lab up ai` (local Ollama, model `qwen2.5-coder:7b`, free, on your GPU) then
-  `lab ai spl|kql|translate|explain|triage|playbook "..."` (options: `--no-run`, `--to kql|spl`, `--backend ollama|anthropic`)
+- `lab up ai` (local Ollama, model `qwen2.5-coder:7b`, free, on your GPU), then the **query helper**:
+  `lab ai "what you want to look at"` (KQL unless you mention Splunk; `--spl`/`--kql` to force it), or
+  `lab ai chat` for a conversation where follow-ups build on earlier queries. It knows the lab (hosts, users,
+  tables, indexes), checks the query on the real data, copies it to your clipboard and does **not** show results
+  (add `--show` if you want a peek) - you run it and draw the conclusions.
+- Also `lab ai spl|kql|translate|explain|triage|playbook "..."` (options: `--no-run`, `--to kql|spl`, `--backend ollama|anthropic`)
 - The **Ask AI** box on the KQL console (http://localhost:5000/kql - SOAR container, `lab up soar` if stopped)
 - `ai/assistant.py` (the loop and guard rails), `ai/schema.py` (grounding), `ai/llm.py` (backends)
 - Optional paid backend: Claude (`claude-opus-5-5`) after `ant auth login` (or `ANTHROPIC_API_KEY`)
