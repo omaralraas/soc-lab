@@ -1,6 +1,6 @@
-"""Answer keys stay true: every ```spl / ```kql block in solutions/*.md runs on the real engine.
+"""Lessons stay true: every ```spl / ```kql block in lessons/*.md runs on the real engine.
 
-Convention in solutions/*.md:
+Convention in lessons/*.md:
   ```spl  /  ```kql          the block is executed (SPL against Splunk, KQL against the Kusto emulator)
   ```spl norun / ```kql norun  shown only (templates, placeholders, destructive examples)
   <!-- expect: A; B -->       on the line right after a block: each value must appear in the results
@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-SOLUTIONS = Path(__file__).resolve().parent.parent / "solutions"
+LESSONS = Path(__file__).resolve().parent.parent / "lessons"
 BLOCK = re.compile(r"```(spl|kql)([^\n]*)\n(.*?)```[ \t]*\n(?:[ \t]*\n)*(?:<!--\s*expect:\s*(.*?)\s*-->)?", re.S)
 
 
 def _blocks():
     out = []
-    for p in sorted(SOLUTIONS.glob("*.md")):
+    for p in sorted(LESSONS.glob("*.md")):
         text = p.read_text(encoding="utf-8")
         for m in BLOCK.finditer(text):
             lang, flags, body, expect = m.group(1), m.group(2), m.group(3).strip(), m.group(4)
@@ -30,7 +30,7 @@ def _blocks():
 
 
 @pytest.mark.parametrize("lang,query,expect", _blocks())
-def test_solution_query(lang, query, expect):
+def test_lesson_query(lang, query, expect):
     from labctl.engines import Kusto, Splunk
     rows = Splunk().search(query, earliest="0") if lang == "spl" else Kusto().query(query)
     assert rows, "query returned no rows"
