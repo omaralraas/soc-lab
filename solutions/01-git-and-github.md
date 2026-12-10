@@ -4,9 +4,12 @@
 ```powershell
 git log --oneline | Measure-Object -Line        # number of commits (20+ and growing)
 git log --format="%h %an %s"                    # author of every commit
-git log --oneline --grep "Sigma"                 # find the Sigma commit
-git show --stat <hash-of-that-commit>
+git log --oneline --grep "Sigma rules"           # find the Sigma commit -> 8601476 Add 22 Sigma rules ...
+git show --stat 8601476                          # use the hash git printed (the first word of the line)
+git show --stat (git log --format=%h --grep "Add 22 Sigma rules" -1)   # same thing in one line
 ```
+Placeholders such as `<hash>` in docs are meant to be replaced, brackets included. In PowerShell a bare `<`
+is even a syntax error ("The '<' operator is reserved for future use").
 Every commit is authored by **omaralraas** (you). The commit "Add 22 Sigma rules with SPL and KQL
 conversion tested on both engines" touched **67 files**: the 22 rules, their generated SPL and KQL,
 the Splunk `savedsearches.conf`, the converter `labctl/sigma.py`, and `tests/expectations.yml`.
