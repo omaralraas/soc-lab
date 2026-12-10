@@ -247,9 +247,9 @@ class Gen:
         """A DNS lookup: Sysmon EID 22 (if sysmon) and a UDP request/response in the pcap."""
         answers = answers or []
         src = HOST_BY_NAME[host].ip
-        if sysmon and proc is not None:
+        if proc is not None:  # Defender sees every lookup; `sysmon` says whether the Sysmon config logs it
             self.add(ts, "dns", host, mal, step, tech, proc=proc, query=qname, answers=answers, qtype=qtype,
-                     rcode=rcode, server=server)
+                     rcode=rcode, server=server, sysmon=sysmon)
         if pcap:
             sport = self.rng.randint(49152, 65535)
             qid = self.rng.randint(0, 0xFFFF)
@@ -270,9 +270,9 @@ class Gen:
         src = src_ip or HOST_BY_NAME[host].ip
         if sport is None:
             sport = self.rng.randint(32768, 60999) if src_ip else self.next_port(host)
-        if sysmon and proc is not None:
+        if proc is not None:  # Defender sees every connection; Sysmon only what its config keeps
             self.add(ts, "net", host, mal, step, tech, proc=proc, proto=proto, src_ip=src, src_port=sport,
-                     dst_ip=dst_ip, dst_port=dst_port, dst_host=dst_host, initiated=initiated)
+                     dst_ip=dst_ip, dst_port=dst_port, dst_host=dst_host, initiated=initiated, sysmon=sysmon)
         if segments is not None:
             if rtt is None:
                 rtt = 0.0005 if dst_ip.startswith("10.") else self.rng.uniform(0.018, 0.075)

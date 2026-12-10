@@ -93,6 +93,8 @@ def sysmon_record(ev: dict) -> dict | None:
                 "ParentProcessGuid": par.guid if par else "-", "ParentProcessId": par.pid if par else 0,
                 "ParentImage": par.image if par else "-", "ParentCommandLine": par.cmd if par else "-",
                 "ParentUser": par.user if par else "-"}
+    if k in ("net", "dns") and not ev.get("sysmon", True):
+        return None  # visible to Defender (Device* tables) but filtered by the Sysmon config
     if k == "net":
         p = ev["proc"]
         return {"EventID": 3, **base, "ProcessGuid": p.guid, "ProcessId": p.pid, "Image": p.image, "User": p.user,
