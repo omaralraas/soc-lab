@@ -85,3 +85,28 @@ def test_local_model_answers_everyday_questions(question, expected):
     """
     res = assistant.generate_query("kql", question)
     assert res["valid"] and any(expected in str(r).lower() for r in res["preview"]), res["query"]
+
+
+def test_fabricated_data_is_rejected_and_sent_back(monkeypatch, no_schema):
+    """A query that invents its rows (datatable) must not be reported as valid."""
+    monkeypatch.setattr(assistant, "run_query", lambda lang, q: [{"TableName": "SigninLogs", "Rows": 92}])
+    fake = '```kql\nlet t = datatable(table_name:string, row_count:int) ["SigninLogs", 700];\nt | order by row_count desc\n```'
+    real = "```kql\nunion withsource=TableName * | summarize Rows = count() by TableName | order by Rows desc\n```"
+    llm = FakeLLM([fake, real])
+    res = assistant.generate_query("kql", "list all tables ordered by row count", backend=llm)
+    assert res["valid"] and res["attempts"] == 2 and "union" in res["query"]
+    assert "invents its own data" in llm.calls[1]
+
+
+def test_fabricated_data_that_never_gets_fixed_is_not_valid(monkeypatch, no_schema):
+    monkeypatch.setattr(assistant, "run_query", lambda lang, q: pytest.fail("fabricated query must not be run"))
+    spl = "```spl\n| makeresults count=3 | eval index=\"sysmon\", count=999\n```"
+    res = assistant.generate_query("spl", "how many events per index?", backend=FakeLLM([spl] * 4))
+    assert res["valid"] is False and "fabricates" in res["engine_error"]
+
+
+def test_literal_values_are_fine_when_the_question_asks_for_them(monkeypatch, no_schema):
+    monkeypatch.setattr(assistant, "run_query", lambda lang, q: [{"decoded": "IEX ..."}])
+    q = '```kql\nprint decoded = base64_decode_tostring("SQBFAFgA")\n```'
+    res = assistant.generate_query("kql", "decode this base64 string: SQBFAFgA", backend=FakeLLM([q]))
+    assert res["valid"] and res["attempts"] == 1

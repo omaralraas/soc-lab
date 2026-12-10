@@ -24,12 +24,26 @@ from .schema import kql_context, spl_context
 UNSAFE_SPL = re.compile(r"\|\s*(delete|outputlookup|outputcsv|collect|mcollect|meventcollect|sendemail|sendalert|"
                         r"script|run|tscollect|dbxoutput|rest)\b", re.I)
 FENCE = re.compile(r"```(?:[a-zA-Z0-9_-]*)\s*\n(.*?)```", re.S)
+# queries that make up their own rows instead of reading the lab's data (a classic LLM failure: the query
+# runs, returns rows, and every number is invented)
+FABRICATED = {
+    "kql": re.compile(r"\bdatatable\s*\(|(^|\|)\s*print\b|(^|\|)\s*range\s+\w+\s+from\b", re.I | re.M),
+    "spl": re.compile(r"(^|\|)\s*makeresults\b", re.I | re.M),
+}
+# ...unless the analyst actually asked for literal values (decode a string, build test data, etc.)
+LITERAL_OK = re.compile(r"\b(datatable|makeresults|print|sample data|test data|fake data|example data|mock|"
+                        r"decode|base64|calculate|convert this)\b", re.I)
+FABRICATED_FEEDBACK = ("Your query invents its own data ({what}) instead of reading the lab's tables, so every number "
+                       "in it is made up. Query the real data. Tip: to cover every table use "
+                       "`union withsource=TableName *` in KQL, or `| tstats count where index=* by index sourcetype` in SPL.")
 
 SYSTEM = {
     "kql": """You are a senior detection engineer writing KQL for Microsoft Sentinel and Defender XDR advanced hunting.
 Write ONE KQL query that answers the analyst's question using ONLY the tables, functions and columns provided.
 Rules: no control commands (lines starting with '.'); prefer summarize/project for readable output; use =~ / has / in~
-for case-insensitive matching; do not add time filters unless asked; never invent columns.
+for case-insensitive matching; do not add time filters unless asked; never invent columns; never invent data
+(no datatable/print/range with typed-in values - always read the real tables; across all tables use
+`union withsource=TableName *`).
 Answer with the query in a single ```kql code block, then ONE short sentence explaining it.
 
 Examples of good answers (different data than the question):
@@ -47,11 +61,19 @@ DeviceProcessEvents
 | summarize Devices = dcount(DeviceName), Runs = count() by InitiatingProcessFileName
 | order by Runs desc
 ```
+Q: How many rows does each table have, most first?
+```kql
+union withsource=TableName *
+| summarize Rows = count() by TableName
+| order by Rows desc
+```
 Notes: to count things PER something, put it after `by` in summarize. Column names differ between tables (IPAddress vs IpAddress vs RemoteIP): copy them exactly from the TABLE line.""",
     "spl": """You are a senior Splunk detection engineer writing SPL for Splunk Enterprise.
 Write ONE SPL search that answers the analyst's question using ONLY the indexes, sourcetypes, fields, macros and
 lookups provided. Rules: start with index=... (or a provided macro); prefer stats/table for readable output; never use
-delete, outputlookup, collect, sendemail, script or rest; do not add earliest/latest unless asked; never invent fields.
+delete, outputlookup, collect, sendemail, script or rest; do not add earliest/latest unless asked; never invent fields;
+never invent data with makeresults - always search the real indexes (across all of them: `| tstats count where
+index=* by index sourcetype`).
 Answer with the search in a single ```spl code block, then ONE short sentence explaining it.
 
 Examples of good answers (different data than the question):
@@ -99,6 +121,9 @@ KQL_MISUSE = [  # common small-model mistakes -> what to do instead
     (r"\blike\s+'", "KQL has no LIKE: use contains / startswith / endswith / matches regex."),
     (r"\blen\s*\(", "Use strlen() for strings and array_length() for arrays."),
     (r"\bselect\b.+\bfrom\b", "This is SQL. KQL starts with the table name, then | where | summarize | project."),
+    (r"\w+\s+union\b|withsource\b.*\bwithsource\b",
+     "union syntax: the query STARTS with union, `withsource=TableName` appears once, tables are comma-separated: "
+     "`union withsource=TableName *` (every table) or `union withsource=TableName SigninLogs, Syslog`."),
 ]
 
 
@@ -243,6 +268,14 @@ def generate_query(lang: str, question: str, run: bool = True, max_attempts: int
         reply = llm.chat(SYSTEM[lang], messages, attempt=attempt)
         query, explanation = _extract(reply)
         result.update(query=query, explanation=explanation, attempts=attempt)
+        fake = FABRICATED[lang].search(query)
+        if fake and not LITERAL_OK.search(question):
+            what = fake.group(0).strip(" |")
+            result.update(valid=False, rows=0, preview=[],
+                          engine_error=f"rejected: the query fabricates its own data ({what}) instead of reading the tables")
+            messages += [{"role": "assistant", "content": reply},
+                         {"role": "user", "content": FABRICATED_FEEDBACK.format(what=what) + f"\nQuestion: {question}"}]
+            continue
         if not run:
             result["valid"] = None
             return result
