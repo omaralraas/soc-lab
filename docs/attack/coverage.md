@@ -39,7 +39,7 @@ Load `coverage.json`, `scenario.json` or `gaps.json` into the [ATT&CK Navigator]
 | [T1078.004](https://attack.mitre.org/techniques/T1078/004/) Cloud Accounts | C02-spray-success | Sentinel: Successful legacy-auth sign-in from a password-spray source |
 | [T1098](https://attack.mitre.org/techniques/T1098/) Account Manipulation | A14-backdoor | Sigma: Member Added to a Privileged Domain or Local Group<br>Wazuh 100150: … added to … by … |
 | [T1136.002](https://attack.mitre.org/techniques/T1136/002/) Domain Account | A14-backdoor | Sigma: Domain User Created with net.exe<br>Wazuh 100152: User account … created by … |
-| [T1505.003](https://attack.mitre.org/techniques/T1505/003/) Web Shell | B03-webshell, B04-webshell-use | Sigma: Webshell Command Passed in URL Parameter<br>Suricata: LAB Webshell command passed in c= parameter<br>Wazuh 100210: Webshell command via … from …<br>YARA: PHP_Webshell_Request_To_Exec |
+| [T1505.003](https://attack.mitre.org/techniques/T1505/003/) Web Shell | B03-webshell, B04-webshell-use | Sigma: Webshell Command Passed in URL Parameter<br>Suricata: LAB Webshell command passed in c= parameter<br>Wazuh 100210: Webshell command via … from …<br>Wazuh 100220: Webshell suspected: new script … created in the web upload folder<br>YARA: PHP_Webshell_Request_To_Exec |
 | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) Registry Run Keys / Startup Folder | A05-persist | Sigma: Run Key Persistence Pointing to a User Profile Path<br>Wazuh 100121: Run key persistence to AppData\Roaming on …: …<br>YARA: PowerShell_Downloader_With_Persistence |
 
 ## Privilege Escalation
@@ -116,5 +116,5 @@ Load `coverage.json`, `scenario.json` or `gaps.json` into the [ATT&CK Navigator]
 
 | Technique | In scenario | Detections |
 |---|---|---|
-| [T1041](https://attack.mitre.org/techniques/T1041/) Exfiltration Over C2 Channel | A12-exfil-dump | Suricata: LAB Large HTTP POST to the internet (>1 MB) |
+| [T1041](https://attack.mitre.org/techniques/T1041/) Exfiltration Over C2 Channel | A12-exfil-dump | Suricata: LAB Large upload to the internet (>1 MB from client in one connection) |
 | [T1048.003](https://attack.mitre.org/techniques/T1048/003/) Exfiltration Over Unencrypted Non-C2 Protocol | A16-dns-exfil | Sentinel: DNS tunnelling - many long DNS names to one domain (Zeek)<br>Sentinel: Suricata high-severity network alerts (lab rules)<br>Sigma: DNS Query With a Very Long Base32 Label (DNS Tunnelling)<br>Suricata: LAB Possible DNS tunnel - long base32 label<br>Wazuh 100140: DNS query with a very long base32 label from …<br>Wazuh 100141: DNS tunnelling: 20+ long-label DNS queries in 2 minutes from …<br>YARA: PowerShell_DNS_Exfiltration_Script<br>Zeek: dns-tunnel |

@@ -171,9 +171,9 @@
   },
   {
    "techniqueID": "T1505.003",
-   "score": 4,
+   "score": 5,
    "color": "",
-   "comment": "4 detection(s); scenario steps: B03-webshell, B04-webshell-use",
+   "comment": "5 detection(s); scenario steps: B03-webshell, B04-webshell-use",
    "enabled": true
   },
   {

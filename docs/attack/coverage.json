@@ -41,7 +41,7 @@
   {
    "techniqueID": "T1041",
    "score": 1,
-   "comment": "Suricata: LAB Large HTTP POST to the internet (>1 MB)",
+   "comment": "Suricata: LAB Large upload to the internet (>1 MB from client in one connection)",
    "enabled": true
   },
   {
@@ -136,8 +136,8 @@
   },
   {
    "techniqueID": "T1505.003",
-   "score": 4,
-   "comment": "Sigma: Webshell Command Passed in URL Parameter\nSuricata: LAB Webshell command passed in c= parameter\nWazuh 100210: Webshell command via \u2026 from \u2026\nYARA: PHP_Webshell_Request_To_Exec",
+   "score": 5,
+   "comment": "Sigma: Webshell Command Passed in URL Parameter\nSuricata: LAB Webshell command passed in c= parameter\nWazuh 100210: Webshell command via \u2026 from \u2026\nWazuh 100220: Webshell suspected: new script \u2026 created in the web upload folder\nYARA: PHP_Webshell_Request_To_Exec",
    "enabled": true
   },
   {
