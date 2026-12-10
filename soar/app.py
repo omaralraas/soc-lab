@@ -202,6 +202,14 @@ def api_simulate(what: str):
     return {"error": "unknown simulation"}
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    from fastapi.responses import Response
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" '
+           'fill="#4ea1ff"/><path d="M4 8h8M8 4v8" stroke="#0f141a" stroke-width="2"/></svg>')
+    return Response(svg, media_type="image/svg+xml")
+
+
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "playbooks": [p["name"] for p in engine().playbooks]}

@@ -109,3 +109,22 @@ def test_block_ip_refuses_company_addresses(eng, tmp_path):
 def test_playbook_templates_are_sandboxed():
     with pytest.raises(SecurityError):
         _render("{{ ''.__class__.__mro__[1].__subclasses__() }}", {})
+
+
+def test_web_console_pages_render(eng):
+    """Every page renders (no server needed - FastAPI's test client calls the app in-process)."""
+    from fastapi.testclient import TestClient
+
+    import soar.app as web
+    web._engine = eng
+    case_id = eng.handle("sentinel", SPRAY_INCIDENT)
+    client = TestClient(web.app)
+    for path in ("/", f"/cases/{case_id}", "/kql", "/playbooks", "/simulate", "/favicon.ico", "/healthz",
+                 "/api/cases", f"/api/cases/{case_id}"):
+        r = client.get(path)
+        assert r.status_code == 200, (path, r.status_code)
+    assert "Password spray" in client.get("/").text
+    pending = [a for a in eng.store.case(case_id)["approvals"] if a["state"] == "pending"][0]
+    r = client.post(f"/approvals/{pending['id']}", data={"decision": "approve"}, follow_redirects=False)
+    assert r.status_code == 303 and eng.store.case(case_id)["status"] != "Awaiting approval"
+    web._engine = None
