@@ -87,6 +87,10 @@ def cmd_start(a):
         from .wazuh import replay, wait_ready
         wait_ready()
         replay()
+    elif stack == "ai":
+        from ai.llm import Ollama
+        Ollama().ensure_model()
+        print("AI ready: lab ai kql \"which hosts talked to threat-intel domains?\"")
     elif stack == "rita":
         from .network import run_rita
         run_rita()
@@ -202,7 +206,7 @@ def cmd_facts(a):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="lab", description="Meridian Freight SOC lab. Start here: lab doctor, then lab start splunk")
     sub = p.add_subparsers(dest="cmd", required=True)
-    stacks = ["splunk", "kusto", "wazuh", "rita"]
+    stacks = ["splunk", "kusto", "wazuh", "rita", "ai"]
 
     s = sub.add_parser("doctor", help="check Docker, memory, ports and images")
     s.set_defaults(func=cmd_doctor)

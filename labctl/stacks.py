@@ -11,14 +11,16 @@ COMPOSE = {
     "kusto": STACKS / "kusto" / "compose.yml",
     "wazuh": STACKS / "wazuh" / "compose.yml",
     "rita": STACKS / "rita" / "compose.yml",
+    "ai": STACKS / "ai" / "compose.yml",
 }
 # rough steady-state memory, used to warn before you overload a 16 GB laptop
-MEMORY_GB = {"splunk": 2.5, "kusto": 2.0, "wazuh": 4.0, "rita": 0.7}
+MEMORY_GB = {"splunk": 2.5, "kusto": 2.0, "wazuh": 4.0, "rita": 0.7, "ai": 1.0}
 URLS = {
     "splunk": "Splunk Web      http://localhost:8000   (admin / SocLab!2026)",
     "kusto": "Kusto (KQL)     http://localhost:8080   (query it at http://localhost:5000/kql once `lab soar` runs)",
     "wazuh": "Wazuh dashboard https://localhost:8443  (admin / SecretPassword)",
     "rita": "RITA            lab rita view   (terminal UI)",
+    "ai": "Ollama (AI)     http://localhost:11434   (lab ai kql \"...\")",
 }
 
 
@@ -39,7 +41,7 @@ def running() -> dict[str, str]:
 
 def stack_running(stack: str) -> bool:
     names = running()
-    prefix = {"rita": "soclab-clickhouse"}.get(stack, f"soclab-{stack}")
+    prefix = {"rita": "soclab-clickhouse", "ai": "soclab-ollama"}.get(stack, f"soclab-{stack}")
     return any(n.startswith(prefix) for n in names)
 
 

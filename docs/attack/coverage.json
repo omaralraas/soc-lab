@@ -1,0 +1,211 @@
+{
+ "name": "SOC Lab - detection coverage",
+ "description": "Techniques covered by the lab's Sigma, Sentinel, Suricata, Zeek, Wazuh and YARA content",
+ "domain": "enterprise-attack",
+ "versions": {
+  "attack": "20",
+  "navigator": "5.1.0",
+  "layer": "4.5"
+ },
+ "techniques": [
+  {
+   "techniqueID": "T1003.001",
+   "score": 5,
+   "comment": "Sigma: LSASS Memory Dump via comsvcs.dll MiniDump\nSigma: Suspicious LSASS Process Access\nWazuh 100111: LSASS dumped with comsvcs.dll MiniDump on \u2026\nWazuh 100130: \u2026 opened LSASS with \u2026 on \u2026\nYARA: QuillBeacon_Implant",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1018",
+   "score": 1,
+   "comment": "Sigma: Domain Controller or Trust Discovery with nltest",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1021.002",
+   "score": 2,
+   "comment": "Sigma: PsExec Service Installed\nSigma: Renamed PsExec Execution",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1027",
+   "score": 1,
+   "comment": "Sigma: PowerShell Encoded Command",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1036.003",
+   "score": 2,
+   "comment": "Sigma: Renamed PsExec Execution\nWazuh 100113: Renamed PsExec \u2026 executed on \u2026",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1041",
+   "score": 1,
+   "comment": "Suricata: LAB Large HTTP POST to the internet (>1 MB)",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1048.003",
+   "score": 8,
+   "comment": "Sentinel: DNS tunnelling - many long DNS names to one domain (Zeek)\nSentinel: Suricata high-severity network alerts (lab rules)\nSigma: DNS Query With a Very Long Base32 Label (DNS Tunnelling)\nSuricata: LAB Possible DNS tunnel - long base32 label\nWazuh 100140: DNS query with a very long base32 label from \u2026\nWazuh 100141: DNS tunnelling: 20+ long-label DNS queries in 2 minutes from \u2026\nYARA: PowerShell_DNS_Exfiltration_Script\nZeek: dns-tunnel",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1053.005",
+   "score": 3,
+   "comment": "Sigma: Scheduled Task Created Pointing to a User-Writable Path\nWazuh 100114: Scheduled task created pointing to a user-writable path on \u2026\nYARA: PowerShell_Downloader_With_Persistence",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1059.001",
+   "score": 2,
+   "comment": "Sigma: PowerShell Encoded Command\nYARA: Office_Macro_AutoOpen_Shell",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1069.002",
+   "score": 1,
+   "comment": "Sigma: Domain Admins Group Enumeration with net.exe",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1071.001",
+   "score": 5,
+   "comment": "Sentinel: Connection to a threat-intelligence domain (QuillBeacon C2)\nSentinel: Possible beaconing - regular connections to a rare external host\nSentinel: Suricata high-severity network alerts (lab rules)\nSuricata: LAB QuillBeacon C2 check-in (POST /api/v2/telemetry, legacy MSIE UA)\nYARA: QuillBeacon_Implant",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1071.004",
+   "score": 6,
+   "comment": "Sentinel: DNS tunnelling - many long DNS names to one domain (Zeek)\nSigma: DNS Query With a Very Long Base32 Label (DNS Tunnelling)\nSuricata: LAB Internal host using a non-corporate DNS resolver\nWazuh 100141: DNS tunnelling: 20+ long-label DNS queries in 2 minutes from \u2026\nYARA: PowerShell_DNS_Exfiltration_Script\nZeek: dns-tunnel",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1078.003",
+   "score": 1,
+   "comment": "Sentinel: SSH brute force followed by a successful login (Linux Syslog)",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1078.004",
+   "score": 1,
+   "comment": "Sentinel: Successful legacy-auth sign-in from a password-spray source",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1098",
+   "score": 2,
+   "comment": "Sigma: Member Added to a Privileged Domain or Local Group\nWazuh 100150: \u2026 added to \u2026 by \u2026",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1105",
+   "score": 4,
+   "comment": "Suricata: LAB Script or binary fetched over HTTP without User-Agent\nSuricata: LAB Windows PE executable downloaded over HTTP\nYARA: PowerShell_Downloader_With_Persistence\nZeek: http-download-no-ua",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1110.001",
+   "score": 4,
+   "comment": "Sentinel: SSH brute force followed by a successful login (Linux Syslog)\nSigma: SSH Brute Force (20+ failures from one source in 5 minutes)\nSigma: SSH Failed Password\nSuricata: LAB Possible SSH brute force (30+ connections in 60s)",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1110.003",
+   "score": 2,
+   "comment": "Sentinel: Password spray against Entra ID from a single IP\nSentinel: Successful legacy-auth sign-in from a password-spray source",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1136.002",
+   "score": 2,
+   "comment": "Sigma: Domain User Created with net.exe\nWazuh 100152: User account \u2026 created by \u2026",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1204.002",
+   "score": 4,
+   "comment": "Sentinel: Macro-enabled attachment delivered to several users and opened\nSigma: Office Application Spawning a Shell or Script Host\nWazuh 100110: Office application \u2026 started \u2026 on \u2026\nYARA: Office_Macro_AutoOpen_Shell",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1482",
+   "score": 1,
+   "comment": "Sigma: Domain Controller or Trust Discovery with nltest",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1505.003",
+   "score": 4,
+   "comment": "Sigma: Webshell Command Passed in URL Parameter\nSuricata: LAB Webshell command passed in c= parameter\nWazuh 100210: Webshell command via \u2026 from \u2026\nYARA: PHP_Webshell_Request_To_Exec",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1547.001",
+   "score": 3,
+   "comment": "Sigma: Run Key Persistence Pointing to a User Profile Path\nWazuh 100121: Run key persistence to AppData\\Roaming on \u2026: \u2026\nYARA: PowerShell_Downloader_With_Persistence",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1548.002",
+   "score": 3,
+   "comment": "Sigma: UAC Bypass via ms-settings Shell Open Command Hijack\nWazuh 100120: UAC bypass: ms-settings shell command hijacked on \u2026\nYARA: QuillBeacon_Implant",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1560.001",
+   "score": 1,
+   "comment": "Sigma: Password-Protected Archive Created with RAR or 7-Zip",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1566.001",
+   "score": 4,
+   "comment": "Sentinel: Macro-enabled attachment delivered to several users and opened\nSigma: Office Application Spawning a Shell or Script Host\nWazuh 100110: Office application \u2026 started \u2026 on \u2026\nYARA: Office_Macro_AutoOpen_Shell",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1569.002",
+   "score": 3,
+   "comment": "Sigma: PsExec Service Installed\nSigma: Renamed PsExec Execution\nWazuh 100113: Renamed PsExec \u2026 executed on \u2026",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1595.002",
+   "score": 3,
+   "comment": "Sigma: Nikto Web Vulnerability Scanner\nSuricata: LAB Web vulnerability scanner (Nikto user-agent)\nWazuh 100211: Nikto web vulnerability scanner from \u2026",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1685",
+   "score": 2,
+   "comment": "Sigma: Microsoft Defender Disabled or Excluded via PowerShell\nWazuh 100112: Microsoft Defender disabled or excluded via PowerShell on \u2026",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1685.005",
+   "score": 3,
+   "comment": "Sigma: Event Log Cleared with wevtutil\nSigma: Security Audit Log Cleared\nWazuh 100151: Security audit log cleared on \u2026",
+   "enabled": true
+  }
+ ],
+ "sorting": 3,
+ "hideDisabled": false,
+ "layout": {
+  "layout": "side",
+  "showID": true,
+  "showName": true
+ },
+ "gradient": {
+  "colors": [
+   "#ffe6e6",
+   "#9fd4a3",
+   "#2f9e44"
+  ],
+  "minValue": 0,
+  "maxValue": 5
+ },
+ "showTacticRowBackground": true,
+ "tacticRowBackground": "#dddddd",
+ "selectTechniquesAcrossTactics": true
+}

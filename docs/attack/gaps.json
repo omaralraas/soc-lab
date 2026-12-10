@@ -1,0 +1,262 @@
+{
+ "name": "SOC Lab - coverage of the scenario (red = gap)",
+ "description": "Scenario techniques scored by number of lab detections",
+ "domain": "enterprise-attack",
+ "versions": {
+  "attack": "20",
+  "navigator": "5.1.0",
+  "layer": "4.5"
+ },
+ "techniques": [
+  {
+   "techniqueID": "T1003.001",
+   "score": 5,
+   "color": "",
+   "comment": "5 detection(s); scenario steps: A11-cred-dump",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1016",
+   "score": 0,
+   "color": "#e03131",
+   "comment": "0 detection(s); scenario steps: A08-discovery",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1021.002",
+   "score": 2,
+   "color": "",
+   "comment": "2 detection(s); scenario steps: A13-lateral",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1033",
+   "score": 0,
+   "color": "#e03131",
+   "comment": "0 detection(s); scenario steps: A08-discovery",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1041",
+   "score": 1,
+   "color": "",
+   "comment": "1 detection(s); scenario steps: A12-exfil-dump",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1048.003",
+   "score": 8,
+   "color": "",
+   "comment": "8 detection(s); scenario steps: A16-dns-exfil",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1053.005",
+   "score": 3,
+   "color": "",
+   "comment": "3 detection(s); scenario steps: A05-persist",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1059.001",
+   "score": 2,
+   "color": "",
+   "comment": "2 detection(s); scenario steps: A03-macro",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1059.003",
+   "score": 0,
+   "color": "#e03131",
+   "comment": "0 detection(s); scenario steps: A03-macro",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1069.002",
+   "score": 1,
+   "color": "",
+   "comment": "1 detection(s); scenario steps: A08-discovery",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1070.004",
+   "score": 0,
+   "color": "#e03131",
+   "comment": "0 detection(s); scenario steps: A11-cred-dump",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1071.001",
+   "score": 5,
+   "color": "",
+   "comment": "5 detection(s); scenario steps: A07-c2",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1078.002",
+   "score": 0,
+   "color": "#e03131",
+   "comment": "0 detection(s); scenario steps: A13-lateral, A18-backdoor-use",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1078.003",
+   "score": 1,
+   "color": "",
+   "comment": "1 detection(s); scenario steps: B02-valid-account",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1078.004",
+   "score": 1,
+   "color": "",
+   "comment": "1 detection(s); scenario steps: C02-spray-success",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1098",
+   "score": 2,
+   "color": "",
+   "comment": "2 detection(s); scenario steps: A14-backdoor",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1105",
+   "score": 4,
+   "color": "",
+   "comment": "4 detection(s); scenario steps: A04-stager, A13-lateral",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1110.001",
+   "score": 4,
+   "color": "",
+   "comment": "4 detection(s); scenario steps: B01-bruteforce",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1110.003",
+   "score": 2,
+   "color": "",
+   "comment": "2 detection(s); scenario steps: C01-spray",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1135",
+   "score": 0,
+   "color": "#e03131",
+   "comment": "0 detection(s); scenario steps: A08-discovery",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1136.002",
+   "score": 2,
+   "color": "",
+   "comment": "2 detection(s); scenario steps: A14-backdoor",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1204.002",
+   "score": 4,
+   "color": "",
+   "comment": "4 detection(s); scenario steps: A02-open, A06-implant",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1482",
+   "score": 1,
+   "color": "",
+   "comment": "1 detection(s); scenario steps: A08-discovery",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1505.003",
+   "score": 4,
+   "color": "",
+   "comment": "4 detection(s); scenario steps: B03-webshell, B04-webshell-use",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1547.001",
+   "score": 3,
+   "color": "",
+   "comment": "3 detection(s); scenario steps: A05-persist",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1548.002",
+   "score": 3,
+   "color": "",
+   "comment": "3 detection(s); scenario steps: A09-uac-bypass",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1560.001",
+   "score": 1,
+   "color": "",
+   "comment": "1 detection(s); scenario steps: A15-staging",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1566.001",
+   "score": 4,
+   "color": "",
+   "comment": "4 detection(s); scenario steps: A01-phish",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1569.002",
+   "score": 3,
+   "color": "",
+   "comment": "3 detection(s); scenario steps: A13-lateral",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1570",
+   "score": 0,
+   "color": "#e03131",
+   "comment": "0 detection(s); scenario steps: A13-lateral",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1595.002",
+   "score": 3,
+   "color": "",
+   "comment": "3 detection(s); scenario steps: B00-scan",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1685",
+   "score": 2,
+   "color": "",
+   "comment": "2 detection(s); scenario steps: A10-defense-evasion",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1685.005",
+   "score": 3,
+   "color": "",
+   "comment": "3 detection(s); scenario steps: A17-log-clear",
+   "enabled": true
+  }
+ ],
+ "sorting": 3,
+ "hideDisabled": false,
+ "layout": {
+  "layout": "side",
+  "showID": true,
+  "showName": true
+ },
+ "gradient": {
+  "colors": [
+   "#ffe6e6",
+   "#9fd4a3",
+   "#2f9e44"
+  ],
+  "minValue": 0,
+  "maxValue": 5
+ },
+ "showTacticRowBackground": true,
+ "tacticRowBackground": "#dddddd",
+ "selectTechniquesAcrossTactics": true
+}
