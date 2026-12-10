@@ -1,3 +1,5 @@
+# Review this playbook critically in exercise 12: automation that blocks before a human has
+# looked at the evidence can hurt the business. What exactly does it block, and when?
 name: c2-beacon
 title: Command-and-control traffic - scope, block, contain
 description: >
