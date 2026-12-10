@@ -6,7 +6,7 @@ every conversion is checked against real data, and you close an ATT&CK coverage 
 
 ## You will use
 - `detections/sigma/**.yml`, `detections/generated/{splunk,kql}/`, `tests/expectations.yml`
-- `lab sigma check | convert | test`, `lab spl "..."`, `lab kql "..."`, the KQL console (http://localhost:5000/kql while `lab soar` runs)
+- `lab sigma check | convert | test`, `lab spl "..."`, `lab kql "..."`, the KQL console (http://localhost:5000/kql - SOAR container, `lab up soar` if stopped)
 - `labctl/sigma.py` (log source → index/table mapping)
 - Docs: [Sigma specification](https://sigmahq.io/docs/basics/rules.html), [modifiers](https://sigmahq.io/docs/basics/modifiers.html), [correlation rules](https://sigmahq.io/docs/meta/correlations.html), [pySigma](https://sigmahq-pysigma.readthedocs.io/)
 

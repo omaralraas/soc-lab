@@ -30,7 +30,7 @@ See [docs/setup-windows.md](docs/setup-windows.md) for the hypervisor/VirtualBox
 cd C:\Users\omara\soc-lab
 .\lab doctor              # checks Docker, memory, ports, images (first run creates .venv)
 .\lab start splunk        # generate data + run Zeek/Suricata + start Splunk + load it   (~5 min first time)
-.\lab soar                # SOAR + KQL console on http://localhost:5000  (leave this window open)
+.\lab up soar             # SOAR + KQL console on http://localhost:5000 (always-on container)
 ```
 
 Then open **http://localhost:8000** (Splunk, `admin` / `SocLab!2026`) and start with
@@ -38,9 +38,11 @@ Then open **http://localhost:8000** (Splunk, `admin` / `SocLab!2026`) and start 
 
 On Linux/macOS/WSL use `./lab` instead of `.\lab`.
 
-### Run one heavy stack at a time
+### Memory: what runs, and switching stacks
 
-Your laptop has 16 GB of RAM and Docker gets 10 GB. Switch stacks for each module:
+Your laptop has 16 GB of RAM and Docker gets 10 GB. Everything together (Splunk, KQL, Wazuh, SOAR, idle AI)
+uses about 5 GB. That fits, but leaves Windows little room while the AI model is answering or Splunk is
+loading. If the laptop feels slow, stop what the current module doesn't need:
 
 | Stack | RAM | Start | Stop |
 |---|---|---|---|
@@ -48,16 +50,17 @@ Your laptop has 16 GB of RAM and Docker gets 10 GB. Switch stacks for each modul
 | Sentinel / Defender (KQL) | ~2 GB | `.\lab start sentinel` | `.\lab down kusto` |
 | Wazuh | ~4 GB | `.\lab start wazuh` | `.\lab down wazuh` |
 | RITA | ~0.7 GB | `.\lab rita` | `.\lab down rita` |
-| AI (Ollama, GPU) | ~1 GB + GPU | `.\lab start ai` | `.\lab down ai` |
+| AI (Ollama, GPU) | ~0.2 GB idle, more while answering | `.\lab start ai` | `.\lab down ai` |
+| SOAR + KQL console | ~0.1 GB | `.\lab up soar` | `.\lab down soar` |
 
-Splunk and KQL together fit in memory. Wazuh is best alone. `.\lab status` shows what is running.
+`.\lab status` shows what is running. Stopping a stack keeps its data, so `up`/`start` brings it back as it was.
 
 ### Logins
 
 | What | URL | User / password |
 |---|---|---|
 | Splunk | http://localhost:8000 | `admin` / `SocLab!2026` |
-| SOAR + KQL "Logs" console | http://localhost:5000 (run `.\lab soar`) | none |
+| SOAR + KQL "Logs" console | http://localhost:5000 (container `soclab-soar`, always on) | none |
 | Wazuh dashboard | https://localhost:8443 (self-signed certificate warning is expected) | `admin` / `SecretPassword` |
 | Kusto engine (KQL API) | http://localhost:8080 (database `SOCLab`) | none |
 | Wazuh API | https://localhost:55000 | `wazuh-wui` / `MyS3cr37P450r.*-` |
@@ -141,7 +144,7 @@ lab start splunk|sentinel|wazuh|rita|ai    start a stack and load the data
 lab up / down <stack> [--wipe]  start/stop containers only         lab status        what's running + URLs
 lab load splunk|kusto|wazuh [--force]      reload data
 lab spl "<search>"              run SPL from the terminal           lab kql "<query>" run KQL from the terminal
-lab soar                        SOAR + KQL console on :5000
+lab up soar / lab soar          SOAR + KQL console on :5000 (container / or in this terminal)
 lab alerts splunk|sentinel      fire SIEM alerts into the SOAR      lab sentinel      run Sentinel analytics rules
 lab sigma check|convert|test    Sigma lint / convert to SPL+KQL / test hit counts on both engines
 lab yara [path]                 YARA self-test on the samples, or scan a folder

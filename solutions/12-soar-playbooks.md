@@ -122,7 +122,7 @@ feed it the beaconing incident with both IPs as entities. Result after the fix:
 Threat intel: 1 hit(s): 203.0.113.66 = QuillBeacon C2
 [SIMULATED] Blocked 203.0.113.66 at the firewall ...
 ```
-52.114.88.29 is no longer blocked. Then restart `lab soar` to load the edited playbook.
+52.114.88.29 is no longer blocked. Then restart the SOAR to load the edited playbook: `docker restart soclab-soar` (or Ctrl+C and `lab soar` if you run it in a terminal).
 
 ## 7. Domain blocklist bug
 `blocklist.json` contains `exfil-dns.test` **and** three full tunnel names like

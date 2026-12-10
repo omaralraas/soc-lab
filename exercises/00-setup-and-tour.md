@@ -46,7 +46,7 @@ Splunk and Kusto together are fine. Wazuh plus one other is fine. All three at o
 | Tool | URL | User / password |
 |---|---|---|
 | Splunk | http://localhost:8000 | admin / SocLab!2026 |
-| SOAR + KQL "Logs" console | http://localhost:5000 (run `.\lab soar` first, leave it open) | - |
+| SOAR + KQL "Logs" console | http://localhost:5000 (always-on container `soclab-soar`; `.\lab up soar` if it is stopped) | - |
 | Wazuh | https://localhost:8443 (accept the self-signed certificate) | admin / SecretPassword |
 | Kusto REST endpoint | http://localhost:8080 (used by tools, not a web UI) | - |
 
@@ -81,7 +81,7 @@ IT uses Sysinternals tools. Something bad happened yesterday - finding out what 
    holds. Deliverable: a table index -> event count.
    <details><summary>Hint</summary>`tstats` counts indexed events very fast: `| tstats count where index=* by index`</details>
 
-4. **KQL first look.** Run `.\lab start sentinel`, then in a second PowerShell window `.\lab soar`.
+4. **KQL first look.** Run `.\lab start sentinel`, then open the console at http://localhost:5000/kql (the SOAR container is always on; `.\lab up soar` if stopped).
    Open http://localhost:5000/kql. Which tables exist, and which three have the most rows? Which
    *functions* are listed under the tables?
    <details><summary>Hint</summary>`union withsource=TableName * | summarize Rows = count() by TableName`</details>

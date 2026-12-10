@@ -7,7 +7,7 @@ in real schema, validate on the real engine, and review everything a human would
 ## You will use
 - `lab up ai` (local Ollama, model `qwen2.5-coder:7b`, free, on your GPU) then
   `lab ai spl|kql|translate|explain|triage|playbook "..."` (options: `--no-run`, `--to kql|spl`, `--backend ollama|anthropic`)
-- The **Ask AI** box on the KQL console (http://localhost:5000/kql while `lab soar` runs)
+- The **Ask AI** box on the KQL console (http://localhost:5000/kql - SOAR container, `lab up soar` if stopped)
 - `ai/assistant.py` (the loop and guard rails), `ai/schema.py` (grounding), `ai/llm.py` (backends)
 - Optional paid backend: Claude (`claude-opus-5-5`) after `ant auth login` (or `ANTHROPIC_API_KEY`)
 

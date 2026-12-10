@@ -17,7 +17,7 @@ Everything: Splunk, the KQL console / Kusto, Wazuh, Zeek/Suricata/RITA output, t
 
 ## The situation
 It is the morning after. The SOAR queue (run `lab alerts splunk`, `lab alerts sentinel`, `lab wazuh replay`
-with `lab soar` open) holds ~16 cases from three SIEMs. Your lead wants answers to four questions by noon:
+with the SOAR running) holds ~16 cases from three SIEMs. Your lead wants answers to four questions by noon:
 *What happened? Is it still happening? What did we lose? What do we do now?*
 
 ## Tasks

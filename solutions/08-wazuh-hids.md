@@ -178,7 +178,7 @@ docker exec soclab-web01 iptables -S | findstr DROP
   (and 40112 if it follows failures). It writes a PHP file into `/var/www/html/uploads/`:
   FIM rule **554** "File added to the system" and the custom rule **100220** (level 12, "Webshell suspected:
   new script ... created in the web upload folder"). 100220 is level 12, so the integration posts it to the
-  SOAR and a **web-attack** case opens (or joins an open one) when `lab soar` is running.
+  SOAR and a **web-attack** case opens (or joins an open one) while the SOAR is running.
 - Lesson: blocking the brute-forcer did not stop the attack. The password had already leaked, so the
   response must also reset the account and hunt for persistence.
 

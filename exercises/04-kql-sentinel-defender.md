@@ -6,7 +6,7 @@ endpoint intrusion from Defender data, scope the phishing campaign, and investig
 only shows up in the cloud sign-in logs.
 
 ## You will use
-- The KQL "Logs" console http://localhost:5000/kql (start it with `.\lab soar`) or `.\lab kql "..."`
+- The KQL "Logs" console http://localhost:5000/kql (SOAR container; `.\lab up soar` if stopped) or `.\lab kql "..."`
 - Defender XDR tables: `DeviceProcessEvents`, `DeviceNetworkEvents`, `DeviceFileEvents`,
   `DeviceRegistryEvents`, `DeviceEvents`, `DeviceLogonEvents`, `DeviceInfo`, `EmailEvents`,
   `EmailAttachmentInfo`, `AlertInfo`, `AlertEvidence`

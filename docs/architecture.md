@@ -34,7 +34,7 @@ sees plaintext "malware" in the file, while Zeek and Suricata decode them like t
 | RITA | `soclab-clickhouse` + rita (on demand) | - | `lab rita view` for the TUI |
 | Network | Zeek 8, Suricata 8 (one-shot containers) | - | run by `lab network` |
 | AI | `soclab-ollama` (GPU) | 11434 | model `qwen2.5-coder:7b` |
-| SOAR | Python on the host (`lab soar`) | 5000 | containers reach it as `host.docker.internal:5000` |
+| SOAR | `soclab-soar` (Python, code mounted from the repo; or `lab soar` on the host) | 5000 | other containers reach it as `host.docker.internal:5000` |
 
 ## Detections and where they run
 

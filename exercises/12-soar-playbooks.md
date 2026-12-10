@@ -5,7 +5,7 @@ Run the lab's SOAR like a tier-1/tier-2 analyst: work the case queue, understand
 approve or reject automated containment, fix a playbook that automated too much, and write a new one.
 
 ## You will use
-- `lab soar` → http://localhost:5000 (Cases, Logs (KQL), Playbooks, Send alerts)
+- `lab up soar` (always-on container; or `lab soar` in a terminal) → http://localhost:5000 (Cases, Logs (KQL), Playbooks, Send alerts)
 - `lab alerts splunk`, `lab alerts sentinel` (or the **Send alerts** page); Wazuh posts level 10+ alerts by itself
 - `soar/playbooks/*.yml`, `soar/engine.py` (playbook format in the docstring), `soar/actions.py`, `soar/state/`
 - [docs/architecture.md](../docs/architecture.md) (data flow), [docs/templates/triage-checklist.md](../docs/templates/triage-checklist.md)
