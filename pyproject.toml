@@ -30,6 +30,7 @@ markers = [
     "ai: needs an LLM backend (Ollama or ANTHROPIC_API_KEY)",
 ]
 addopts = "-ra"
+filterwarnings = ["ignore::urllib3.exceptions.InsecureRequestWarning"]
 
 [tool.ruff]
 line-length = 110

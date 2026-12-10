@@ -18,7 +18,8 @@ def default_base() -> datetime:
     return today - timedelta(days=1)
 
 
-def generate(out: Path = OUT, seed: int = 1337, base: datetime | None = None, quiet: bool = False) -> dict:
+def generate(out: Path = OUT, seed: int = 1337, base: datetime | None = None, quiet: bool = False,
+             write_lookups: bool = True) -> dict:
     t0 = time.time()
     base = base or default_base()
     g = Gen(base, seed)
@@ -31,7 +32,8 @@ def generate(out: Path = OUT, seed: int = 1337, base: datetime | None = None, qu
         "flows": len(g.flows),
         "pcap_packets": write_pcap(g.flows, out / "network" / "lab.pcap"),
     }
-    intel.write_lookups(STACKS / "splunk" / "apps" / "soclab" / "lookups")
+    if write_lookups:
+        intel.write_lookups(STACKS / "splunk" / "apps" / "soclab" / "lookups")
     write_facts(g, out / "scenario.json", counts)
     if not quiet:
         print(f"Scenario day: {base:%Y-%m-%d} (UTC)   seed={seed}   built in {time.time() - t0:.1f}s")
