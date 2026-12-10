@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Send alerts{% endblock %}
+{% block body %}
+<h1>Send alerts to the SOAR</h1>
+<div class="grid">
+<div class="card"><b>Splunk</b><p class="small muted">Runs every "SOC Lab - ..." alert (generated from the Sigma rules) once.
+Each alert that finds events fires its webhook action into this SOAR - exactly how a Splunk ES/SOAR integration works.
+Needs: <code>lab start splunk</code>.</p><button onclick="go('splunk', this)">Run Splunk alerts</button></div>
+<div class="card"><b>Microsoft Sentinel (emulated)</b><p class="small muted">Runs the analytics rules in detections/sentinel/*.yaml
+against the Kusto emulator, writes SecurityAlert / SecurityIncident rows, and posts each incident here (like a Logic App playbook).
+Needs: <code>lab start sentinel</code>.</p><button onclick="go('sentinel', this)">Run Sentinel analytics</button></div>
+<div class="card"><b>Wazuh</b><p class="small muted">Wazuh posts level 10+ alerts here automatically through its integration
+(<code>lab start wazuh</code>, then <code>lab wazuh replay</code> or <code>lab wazuh attack</code>).</p></div>
+<div class="card"><b>Start over</b><p class="small muted">Delete all cases (soar/state/soar.db).</p>
+<button class="danger" onclick="if(confirm('Delete all cases?')) go('reset', this)">Reset SOAR</button></div>
+</div>
+<pre id="out" style="margin-top:16px">Results appear here.</pre>
+<script>
+async function go(what, btn) {
+  btn.disabled = true; const out = document.getElementById('out'); out.textContent = 'Running ' + what + ' ... (can take a minute)';
+  const r = await fetch('/api/simulate/' + what, {method: 'POST'}); const j = await r.json();
+  out.textContent = JSON.stringify(j, null, 2); btn.disabled = false;
+}
+</script>
+{% endblock %}

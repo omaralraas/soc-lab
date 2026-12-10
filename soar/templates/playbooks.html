@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Playbooks{% endblock %}
+{% block body %}
+<h1>Playbooks <span class="muted small">soar/playbooks/*.yml - edit them, the SOAR reloads on restart</span></h1>
+{% for p in pbs %}
+<div class="card" style="margin-bottom:14px"><b>{{ p.pb.title }}</b> <span class="pill">{{ p.pb.name }}</span>
+ <span class="pill">priority {{ p.pb.priority or 0 }}</span> <span class="pill">group by {{ p.pb.group_by }}</span>
+ <p class="small muted">{{ p.pb.description }}</p>
+ <details><summary>YAML</summary><pre>{{ p.yaml }}</pre></details></div>
+{% endfor %}
+{% endblock %}

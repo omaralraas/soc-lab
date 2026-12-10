@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Cases{% endblock %}
+{% block body %}
+<h1>Case queue</h1>
+{% if not cases %}
+<div class="card">No cases yet. Send some alerts: <a href="/simulate">Send alerts</a> (or run <code>lab alerts splunk</code>,
+<code>lab sentinel</code>, or let Wazuh's integration post here).</div>
+{% else %}
+<table>
+<tr><th>#</th><th>Severity</th><th>Score</th><th>Title</th><th>Status</th><th>Alerts</th><th>ATT&amp;CK</th><th>Playbook</th><th>Assignee</th><th>Updated (UTC)</th></tr>
+{% for c in cases %}
+<tr>
+ <td><a href="/cases/{{ c.id }}">{{ c.id }}</a></td>
+ <td><span class="sev sev-{{ c.severity }}">{{ c.severity }}</span></td>
+ <td>{{ c.score }}</td>
+ <td><a href="/cases/{{ c.id }}">{{ c.title }}</a>{% if c.pending %} <span class="pill" style="border-color:var(--med);color:var(--med)">approval needed</span>{% endif %}</td>
+ <td>{{ c.status }}{% if c.disposition %}<br><span class="small muted">{{ c.disposition }}</span>{% endif %}</td>
+ <td>{{ c.n_alerts }}</td>
+ <td>{% for t in (c.techniques | fromjson) %}<span class="pill">{{ t }}</span>{% endfor %}</td>
+ <td class="small">{{ c.playbook }}</td><td>{{ c.assignee }}</td><td class="small muted">{{ c.updated[:19] }}</td>
+</tr>
+{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

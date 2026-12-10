@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Case {{ c.id }}{% endblock %}
+{% block body %}
+<h1>Case {{ c.id }}: {{ c.title }} <span class="sev sev-{{ c.severity }}">{{ c.severity }}</span></h1>
+{% for a in c.approvals if a.state == 'pending' %}
+<div class="approval"><b>Playbook is waiting for you:</b> {{ a.message }}
+ <form method="post" action="/approvals/{{ a.id }}" style="display:inline;margin-left:12px">
+  <button name="decision" value="approve">Approve</button>
+  <button name="decision" value="reject" class="secondary">Reject</button></form></div>
+{% endfor %}
+<div class="grid">
+<div class="card"><table class="kv">
+ <tr><td>Status</td><td>{{ c.status }} {% if c.disposition %}({{ c.disposition }}){% endif %}</td></tr>
+ <tr><td>Risk score</td><td>{{ c.score }}</td></tr>
+ <tr><td>Playbook</td><td>{{ c.playbook }}</td></tr>
+ <tr><td>Grouped by</td><td class="small">{{ c.group_key }}</td></tr>
+ <tr><td>ATT&amp;CK</td><td>{% for t in c.techniques %}<a class="pill" target="_blank" href="https://attack.mitre.org/techniques/{{ t | replace('.', '/') }}/">{{ t }}</a>{% endfor %}</td></tr>
+ <tr><td>Assignee</td><td><form method="post" action="/cases/{{ c.id }}/assign"><input name="assignee" value="{{ c.assignee }}" placeholder="your name"> <button class="secondary">Assign</button></form></td></tr>
+ <tr><td>Created / updated</td><td class="small">{{ c.created }} / {{ c.updated }}</td></tr>
+</table>
+{% if c.summary %}<h2>AI summary</h2><div class="small" style="white-space:pre-wrap">{{ c.summary }}</div>{% endif %}
+</div>
+<div class="card"><h2 style="margin-top:0">Close the case</h2>
+<form method="post" action="/cases/{{ c.id }}/close">
+ <select name="disposition">
+  <option>True Positive - malicious</option><option>True Positive - benign (expected activity)</option>
+  <option>False Positive - tune the rule</option><option>Duplicate</option><option>Escalated to IR</option></select>
+ <input name="note" placeholder="why? (required in a real SOC)" style="width:60%">
+ <button>Close</button></form>
+<h2>Add a note</h2>
+<form method="post" action="/cases/{{ c.id }}/note"><input name="text" style="width:80%" placeholder="what you checked / what you found"> <button class="secondary">Add</button></form>
+</div></div>
+
+<h2>Artifacts</h2>
+<table><tr><th>Type</th><th>Value</th><th>Verdict</th><th>Enrichment</th></tr>
+{% for a in c.artifacts %}<tr><td>{{ a.type }}</td><td><code>{{ a.value }}</code></td><td class="v-{{ a.verdict }}">{{ a.verdict }}</td>
+<td class="small">{% if a.enrichment.ti %}TI: {{ a.enrichment.ti.threat }} ({{ a.enrichment.ti.confidence }}, {{ a.enrichment.ti.source }}){% endif %}
+{% if a.enrichment.asset %}{{ a.enrichment.asset.role }} &middot; {{ a.enrichment.asset.criticality }} &middot; owner {{ a.enrichment.asset.owner or '-' }}{% endif %}
+{% if a.enrichment.identity %}{% if a.enrichment.identity is mapping %}{{ a.enrichment.identity.display_name }} &middot; {{ a.enrichment.identity.department }}{% if a.enrichment.identity.privileged == 'true' %} &middot; <b>privileged</b>{% endif %}{% else %}{{ a.enrichment.identity }}{% endif %}{% endif %}
+{% if a.enrichment.ip_kind %}{{ a.enrichment.ip_kind }}{% endif %}</td></tr>{% endfor %}
+</table>
+
+<h2>Timeline</h2>
+<table class="tl"><tr><th>Time (UTC)</th><th>Actor</th><th>Event</th></tr>
+{% for t in c.timeline %}<tr><td class="muted">{{ t.ts[11:19] }}</td><td class="muted">{{ t.actor }}</td><td class="k-{{ t.kind }}">{{ t.message }}
+{% if t.data.rows %}<details><summary class="small muted">{{ t.data.rows | length }} row(s) - show query &amp; results</summary>
+<pre>{{ t.data.spl or t.data.kql }}</pre>
+<table>{% set cols = t.data.rows[0].keys() | list %}<tr>{% for k in cols %}<th>{{ k }}</th>{% endfor %}</tr>
+{% for r in t.data.rows %}<tr>{% for k in cols %}<td>{{ r[k] }}</td>{% endfor %}</tr>{% endfor %}</table></details>
+{% elif t.data.spl or t.data.kql %}<details><summary class="small muted">show query</summary><pre>{{ t.data.spl or t.data.kql }}</pre></details>{% endif %}
+</td></tr>{% endfor %}
+</table>
+
+<h2>Alerts ({{ c.alerts | length }})</h2>
+{% for a in c.alerts %}<details><summary>{{ a.time[:19] }} &middot; {{ a.source }} &middot; {{ a.title }} ({{ a.severity }})</summary>
+<pre>{{ a.body | tojson(indent=2) }}</pre></details>{% endfor %}
+{% endblock %}

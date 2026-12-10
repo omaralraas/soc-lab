@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{% block title %}SOC Lab{% endblock %} - SOC Lab SOAR</title>
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header><span class="brand">SOC Lab &middot; Meridian Freight</span>
+<nav>
+  <a href="/" class="{{ 'on' if request.url.path == '/' or request.url.path.startswith('/cases') }}">Cases</a>
+  <a href="/kql" class="{{ 'on' if request.url.path == '/kql' }}">Logs (KQL)</a>
+  <a href="/playbooks" class="{{ 'on' if request.url.path == '/playbooks' }}">Playbooks</a>
+  <a href="/simulate" class="{{ 'on' if request.url.path == '/simulate' }}">Send alerts</a>
+  <a href="http://localhost:8000" target="_blank">Splunk &#8599;</a>
+  <a href="https://localhost:8443" target="_blank">Wazuh &#8599;</a>
+</nav></header>
+<main>{% block body %}{% endblock %}</main>
+</body></html>
