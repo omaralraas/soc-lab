@@ -1,0 +1,184 @@
+# SOC Lab: Meridian Freight
+
+A free, local, hands-on lab for **SOC alert triage, threat hunting, detection engineering and
+incident response**. One realistic day at a fictional freight company hides three intrusions.
+You investigate them with the same tools real SOCs use:
+
+| Area | Tools in this lab |
+|---|---|
+| SIEM / query languages | **Splunk** (SPL), **Microsoft Sentinel + Defender XDR** tables in a local **Kusto** engine (KQL) |
+| Endpoint & host | **Sysmon** and Windows Security events, Defender XDR `Device*` tables, **Wazuh** (HIDS, FIM, active response, live agent) |
+| Network | **Zeek**, **Suricata** (lab rules + ET Open), **RITA** (beacon hunting) on a real pcap |
+| Detection engineering | **Sigma** → SPL + KQL, **YARA**, Suricata/Zeek/Wazuh rules, **MITRE ATT&CK** v20 coverage + Navigator layers |
+| Response | a **custom SOAR** (YAML playbooks, cases, approvals), Sentinel-style analytics rules → incidents |
+| AI | **AI-assisted SPL/KQL**, translation, triage and playbook drafts, validated against the real engines (free local model or Claude) |
+| Engineering | **git**, **pytest** detection tests, **GitHub Actions** CI (detection-as-code) |
+
+Everything runs on your PC in Docker. No cloud account is needed. Sentinel and Defender XDR are
+cloud-only products, so the lab loads their **real table schemas** into Microsoft's own Kusto
+engine (the Azure Data Explorer emulator). The KQL you write here runs unchanged in a real
+workspace; see [docs/sentinel-cloud-optional.md](docs/sentinel-cloud-optional.md) for the free-trial route.
+
+---
+
+## Quick start (Windows)
+
+Prerequisites: Docker Desktop running ("Engine running"), about 25 GB free disk space, and 16 GB RAM.
+See [docs/setup-windows.md](docs/setup-windows.md) for the hypervisor/VirtualBox boot-menu tip.
+
+```powershell
+cd C:\Users\omara\soc-lab
+.\lab doctor              # checks Docker, memory, ports, images (first run creates .venv)
+.\lab start splunk        # generate data + run Zeek/Suricata + start Splunk + load it   (~5 min first time)
+.\lab soar                # SOAR + KQL console on http://localhost:5000  (leave this window open)
+```
+
+Then open **http://localhost:8000** (Splunk, `admin` / `SocLab!2026`) and start with
+[exercises/00-setup-and-tour.md](exercises/00-setup-and-tour.md).
+
+On Linux/macOS/WSL use `./lab` instead of `.\lab`.
+
+### Run one heavy stack at a time
+
+Your laptop has 16 GB of RAM and Docker gets 10 GB. Switch stacks for each module:
+
+| Stack | RAM | Start | Stop |
+|---|---|---|---|
+| Splunk | ~2.5 GB | `.\lab start splunk` | `.\lab down splunk` |
+| Sentinel / Defender (KQL) | ~2 GB | `.\lab start sentinel` | `.\lab down kusto` |
+| Wazuh | ~4 GB | `.\lab start wazuh` | `.\lab down wazuh` |
+| RITA | ~0.7 GB | `.\lab rita` | `.\lab down rita` |
+| AI (Ollama, GPU) | ~1 GB + GPU | `.\lab start ai` | `.\lab down ai` |
+
+Splunk and KQL together fit in memory. Wazuh is best alone. `.\lab status` shows what is running.
+
+### Logins
+
+| What | URL | User / password |
+|---|---|---|
+| Splunk | http://localhost:8000 | `admin` / `SocLab!2026` |
+| SOAR + KQL "Logs" console | http://localhost:5000 (run `.\lab soar`) | none |
+| Wazuh dashboard | https://localhost:8443 (self-signed certificate warning is expected) | `admin` / `SecretPassword` |
+| Kusto engine (KQL API) | http://localhost:8080 (database `SOCLab`) | none |
+| Wazuh API | https://localhost:55000 | `wazuh-wui` / `MyS3cr37P450r.*-` |
+
+These are lab-only defaults, bound to `127.0.0.1`. Don't reuse them anywhere real.
+
+---
+
+## Curriculum
+
+Work through these in order. Each exercise has tasks, hints and an answer key in `solutions/`
+(every query in the answer keys is tested against the engines). Plan for roughly 40–60 hours in total.
+
+| # | Module | Main tools |
+|---|---|---|
+| 00 | [Setup and lab tour](exercises/00-setup-and-tour.md) | lab CLI, Docker |
+| 01 | [Git and GitHub](exercises/01-git-and-github.md) | git, GitHub |
+| 02 | [Windows telemetry and Sysmon](exercises/02-windows-telemetry-sysmon.md) | Sysmon, Windows events |
+| 03 | [Splunk SPL triage](exercises/03-splunk-spl-triage.md) | Splunk, SPL |
+| 04 | [KQL for Sentinel and Defender XDR](exercises/04-kql-sentinel-defender.md) | KQL |
+| 05 | [Zeek network forensics](exercises/05-zeek-network-forensics.md) | Zeek |
+| 06 | [Suricata IDS](exercises/06-suricata-ids.md) | Suricata |
+| 07 | [RITA beacon hunting](exercises/07-rita-beacon-hunting.md) | RITA |
+| 08 | [Wazuh HIDS (+ live attack)](exercises/08-wazuh-hids.md) | Wazuh |
+| 09 | [Sigma detection engineering](exercises/09-sigma-detection-engineering.md) | Sigma, SPL, KQL |
+| 10 | [YARA](exercises/10-yara.md) | YARA |
+| 11 | [MITRE ATT&CK mapping](exercises/11-mitre-attack.md) | ATT&CK Navigator |
+| 12 | [SOAR playbooks](exercises/12-soar-playbooks.md) | custom SOAR |
+| 13 | [AI-assisted SPL/KQL](exercises/13-ai-assisted-spl-kql.md) | Ollama / Claude |
+| 14 | [Detection-as-code, pytest and CI](exercises/14-detection-as-code-pytest-ci.md) | pytest, GitHub Actions |
+| 15 | [Capstone: incident response report](exercises/15-capstone-incident-response.md) | everything |
+
+Cheat sheets: [SPL](docs/cheatsheets/spl.md) · [KQL](docs/cheatsheets/kql.md) ·
+[SPL ↔ KQL](docs/cheatsheets/spl-vs-kql.md) · [Windows / Sysmon event IDs](docs/cheatsheets/windows-sysmon-events.md) ·
+[Zeek / Suricata / RITA](docs/cheatsheets/network.md) · [Wazuh](docs/cheatsheets/wazuh.md).
+Templates: [incident report](docs/templates/incident-report.md) · [triage checklist](docs/templates/triage-checklist.md).
+
+---
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  G[lab generate<br/>scenario day] --> W[Sysmon / Windows / Linux / web / cloud logs]
+  G --> P[lab.pcap]
+  P --> Z[Zeek] & S[Suricata]
+  Z --> R[RITA]
+  W & Z & S --> SPL[(Splunk)]
+  W & Z & S --> K[(Kusto: Sentinel +<br/>Defender XDR tables)]
+  W --> WZ[(Wazuh replay)]
+  L[live web01 + attackers] --> WZ
+  SIG[Sigma rules] -->|pySigma| SPL & K
+  SPL -->|alert webhooks| SOAR[SOAR + playbooks]
+  K -->|lab sentinel analytics| SOAR
+  WZ -->|integration| SOAR
+  AI[AI assistant] -.validated queries.-> SPL & K
+```
+
+* **One incident, every log source.** `lab generate` builds one canonical event list and
+  writes it as Sysmon JSON, Windows Security events, Defender XDR and Sentinel tables, Linux
+  syslog, nginx logs, email and Entra ID sign-ins, plus a real **pcap** that Zeek and Suricata
+  parse. A detection that fires in Splunk should fire in KQL and Wazuh too, and the tests check that it does.
+* **Ground truth** lives in `data/out/scenario.json` (`lab facts`, which is full of spoilers).
+* Attacker IPs come from the RFC 5737 documentation ranges and attacker domains use `.test`.
+  Nothing in the lab touches a real system. The "malware" samples are harmless look-alikes,
+  stored XOR + base64 encoded so Windows Defender leaves them alone.
+* Containment actions in the SOAR are **simulated**. They log the exact API call a real SOAR would make.
+
+More detail: [docs/architecture.md](docs/architecture.md) · scenario briefing (no spoilers):
+[docs/scenario-briefing.md](docs/scenario-briefing.md).
+
+---
+
+## The `lab` command
+
+```text
+lab doctor                      check Docker / memory / ports / images
+lab generate                    (re)build the incident day         lab facts         ground truth (spoilers)
+lab network                     Zeek + Suricata (+ ET Open) + RITA on the pcap
+lab start splunk|sentinel|wazuh|rita|ai    start a stack and load the data
+lab up / down <stack> [--wipe]  start/stop containers only         lab status        what's running + URLs
+lab load splunk|kusto|wazuh [--force]      reload data
+lab spl "<search>"              run SPL from the terminal           lab kql "<query>" run KQL from the terminal
+lab soar                        SOAR + KQL console on :5000
+lab alerts splunk|sentinel      fire SIEM alerts into the SOAR      lab sentinel      run Sentinel analytics rules
+lab sigma check|convert|test    Sigma lint / convert to SPL+KQL / test hit counts on both engines
+lab yara [path]                 YARA self-test on the samples, or scan a folder
+lab samples list|extract        the malware-like samples
+lab wazuh replay|logtest|rules|attack      replay logs, test rules, sync rules, LIVE attack lab
+lab rita [view]                 RITA results / interactive TUI
+lab attack                      MITRE ATT&CK Navigator layers + coverage matrix (docs/attack/)
+lab ai spl|kql|translate|explain|triage|playbook "<text>"   AI assistant (validated)
+```
+
+## Repository layout
+
+```text
+labctl/          the lab CLI and scenario generator (labctl/scenario/*)
+soar/            SOAR engine, playbooks (soar/playbooks/*.yml), web console
+ai/              AI assistant (grounding, validation, repair hints)
+detections/      sigma/  suricata/  zeek/  wazuh/  yara/  sentinel/  generated/ (SPL+KQL from Sigma)
+stacks/          docker compose + config per stack (splunk, kusto, wazuh, rita, network, ai)
+exercises/  solutions/      the curriculum and answer keys
+tests/           pytest: unit + engine-backed detection tests (expectations.yml)
+docs/            setup, architecture, cheat sheets, templates, ATT&CK coverage
+data/out/        generated data (git-ignored; rebuild with lab generate)
+```
+
+## Tests and CI
+
+```powershell
+.venv\Scripts\python -m pytest                 # everything; engine tests auto-skip when a stack is down
+.venv\Scripts\python -m pytest -m kusto        # only the KQL engine tests (stack must be up)
+```
+
+`tests/expectations.yml` pins how many events each detection must find on the scenario.
+`.github/workflows/ci.yml` runs lint, Sigma, YARA and unit tests on every push. It also runs the
+detections against real Zeek, Suricata and Kusto engines (Splunk on `main`), and
+`wazuh.yml` tests the Wazuh rules. CI starts working once you push the repo to GitHub
+([exercise 14](exercises/14-detection-as-code-pytest-ci.md)).
+
+## When something breaks
+
+Start with `.\lab doctor`, then see [docs/troubleshooting.md](docs/troubleshooting.md).
