@@ -67,6 +67,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m labctl generate
+      - name: Zeek + Suricata (the answer keys query Zeek_*_CL / Suricata_CL)
+        run: python -m labctl network --no-rita
       - run: docker compose -f stacks/kusto/compose.yml up -d
       - run: python -m labctl load kusto
       - run: pytest -m kusto
@@ -87,6 +89,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m labctl generate
+      - name: Zeek + Suricata (index=zeek / index=suricata are part of the answer keys)
+        run: python -m labctl network --no-rita
       - run: docker compose -f stacks/splunk/compose.yml up -d
       - run: python -m labctl load splunk
       - run: pytest -m splunk
