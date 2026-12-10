@@ -6,9 +6,9 @@ Splunk time picker **All time**. Times are UTC on the scenario day.
 ```spl
 index=suricata | stats count by event_type | sort - count
 ```
-<!-- expect: alert; 949; fileinfo; http -->
+<!-- expect: alert; 950; fileinfo; http -->
 
-dns ~2,380, fileinfo ~2,150, http 1,280, **alert 949**, ssh 439. (The lab drops `flow` and `stats` events
+dns ~2,380, fileinfo ~2,150, http 1,280, **alert 950**, ssh 439. (The lab drops `flow` and `stats` events
 before loading them into the SIEMs.) On disk: `data/out/network/suricata/eve.json` (everything, one JSON per
 line) and `fast.log` (one human-readable line per alert). From PowerShell:
 ```powershell
@@ -22,7 +22,7 @@ Get-Content data\out\network\suricata\fast.log -TotalCount 5
 | eval ruleset=if('alert.signature_id'>=9000000, "lab", "ET Open / built-in")
 | stats count dc(alert.signature_id) AS signatures by ruleset
 ```
-<!-- expect: lab; 895; ET Open -->
+<!-- expect: lab; 896; ET Open -->
 
 ```spl
 `suricata_alerts` alert.signature_id<9000000
@@ -37,9 +37,9 @@ Suricata_CL
 | summarize Alerts = count(), Signatures = dcount(alert_signature_id)
     by Ruleset = iff(alert_signature_id >= 9000000, "lab", "ET Open / built-in")
 ```
-<!-- expect: lab; 895; 54 -->
+<!-- expect: lab; 896; 54 -->
 
-895 alerts from 8 lab signatures; 54 alerts from 15 ET Open signatures. The ET hits include `ET SCAN LibSSH
+896 alerts from all 9 lab signatures; 54 alerts from 15 ET Open signatures. The ET hits include `ET SCAN LibSSH
 Based Frequent SSH Connections Likely BruteForce Attack`, `ET SCAN Potential SSH Scan`, `ET SCAN Nikto Web App
 Scan in Progress`, `ET INFO User-Agent (python-requests) Inbound to Webserver`, `ET INFO Packed Executable
 Download`, `ET INFO PE EXE or DLL Windows file download HTTP`, `ET HUNTING Generic Powershell DownloadFile
@@ -165,8 +165,12 @@ Select-String -Path data\out\network\suricata\eve.json -Pattern '"signature_id":
   ForEach-Object { $_.Line | ConvertFrom-Json } |
   Select-Object timestamp, src_ip, dest_ip, dest_port, @{n='sig';e={$_.alert.signature}}
 ```
-One alert: **10.10.20.57 -> 203.0.113.66:80** at ~10:16:31 - the 3.2 MB LSASS-dump upload. (To see it in
-Splunk/KQL, reload: `.\lab load splunk --force` / `.\lab load kusto`.)
+One alert: **10.10.20.57 -> 203.0.113.66:80** at 10:16:31 - the 3.2 MB LSASS-dump upload. The lab's loaded
+data already includes it (after you change a rule, reload with `.\lab load splunk --force` / `.\lab load kusto`):
+```spl
+`suricata_alerts` alert.signature_id=9000009 | table _time src_ip dest_ip dest_port alert.signature
+```
+<!-- expect: 10.10.20.57; 203.0.113.66; Large upload -->
 
 ## 9. Write your own rule
 ```
