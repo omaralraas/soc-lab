@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# SOC lab launcher for Linux / macOS / WSL / CI:  ./lab <command>
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="$ROOT/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+  echo "[lab] First run: creating the Python environment in .venv ..."
+  python3 -m venv "$ROOT/.venv"
+  "$PY" -m pip install --quiet --upgrade pip
+  "$PY" -m pip install --quiet -r "$ROOT/requirements.txt"
+fi
+PYTHONPATH="$ROOT" exec "$PY" -m labctl "$@"
