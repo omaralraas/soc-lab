@@ -203,6 +203,8 @@ def start(n) -> None:
         elif s == "kusto":
             from .engines import Kusto
             loaders.wait_for(Kusto().ping, "Kusto emulator")
+            if loaders.ensure_kusto_db() == "attached":
+                _say("re-attached the saved KQL database")
             if _kusto_loaded():
                 _say("KQL tables already loaded")
             else:

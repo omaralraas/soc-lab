@@ -64,13 +64,31 @@ def clean_splunk(sp: Splunk) -> None:
 
 
 # ----------------------------------------------------------------------------- Kusto
+def ensure_kusto_db(ku: Kusto | None = None) -> str:
+    """Make sure database SOCLab is available. Returns "present", "attached" or "created".
+
+    The emulator keeps a persistent database's files in its volume but forgets the database when
+    the container restarts, so after a restart it must be re-attached, not created again.
+    """
+    ku = ku or Kusto()
+    dbs = {r["DatabaseName"] for r in ku.mgmt(".show databases", db="NetDefaultDB")}
+    if ku.db in dbs:
+        return "present"
+    try:
+        ku.mgmt(f'.create database {ku.db} persist (@"/kustodata/dbs/{ku.db}/md", @"/kustodata/dbs/{ku.db}/data")',
+                db="NetDefaultDB")
+        return "created"
+    except QueryError as e:
+        if "must be empty" not in str(e):
+            raise
+    ku.mgmt(f'.attach database {ku.db} from @"/kustodata/dbs/{ku.db}/md"', db="NetDefaultDB")
+    return "attached"
+
+
 def load_kusto(out: Path = OUT) -> dict:
     ku = Kusto()
     wait_for(ku.ping, "Kusto emulator")
-    dbs = {r["DatabaseName"] for r in ku.mgmt(".show databases", db="NetDefaultDB")}
-    if ku.db not in dbs:
-        ku.mgmt(f'.create database {ku.db} persist (@"/kustodata/dbs/{ku.db}/md", @"/kustodata/dbs/{ku.db}/data")',
-                db="NetDefaultDB")
+    ensure_kusto_db(ku)
     counts = {}
     for table in SCHEMAS:
         csv_path = out / "kusto" / f"{table}.csv"
