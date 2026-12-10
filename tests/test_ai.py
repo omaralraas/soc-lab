@@ -75,3 +75,10 @@ def test_local_model_answers_a_spray_question():
     res = assistant.generate_query("kql", "Which IP addresses tried wrong passwords against more than 10 different "
                                           "accounts in SigninLogs, and how many accounts each?")
     assert res["valid"] and any("198.51.100.77" in str(r) for r in res["preview"])
+
+
+def test_shipped_playbooks_pass_the_validator():
+    """The validator used for AI drafts must accept every playbook the lab ships."""
+    from soar import PLAYBOOKS
+    for p in PLAYBOOKS.glob("*.yml"):
+        assert assistant._validate_playbook(p.read_text(encoding="utf-8"))[1] == [], p.name

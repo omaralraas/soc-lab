@@ -260,13 +260,25 @@ def _validate_playbook(text: str) -> tuple[dict | None, list[str]]:
                     _env.compile_expression(s[k])
                 except Exception as e:  # noqa: BLE001
                     errs.append(f"step {s['id']}: bad {k} expression: {e}")
-        for v in json.dumps(s.get("with", {})).split('"'):
+        for v in _strings(s.get("with", {})):
             if "{{" in v or "{%" in v:
                 try:
-                    _env.from_string(v.encode().decode("unicode_escape"))
+                    _env.from_string(v)
                 except Exception as e:  # noqa: BLE001
                     errs.append(f"step {s['id']}: bad template {v[:60]!r}: {e}")
     return pb, errs
+
+
+def _strings(value):
+    """Every string inside a nested `with:` block (walk the structure; never re-parse JSON text)."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from _strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _strings(v)
 
 
 def draft_playbook(description: str, backend=None, max_attempts: int = 3) -> dict:
