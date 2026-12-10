@@ -1,0 +1,42 @@
+# RITA v5 (beacon / long-connection / DNS-tunnel hunting on Zeek logs) + ClickHouse.
+# Normally driven by `lab network` / `lab rita`; by hand:
+#   docker compose -f stacks/rita/compose.yml up -d clickhouse
+#   docker compose -f stacks/rita/compose.yml run --rm rita import --database=lab --logs=/logs --rebuild
+#   docker compose -f stacks/rita/compose.yml run --rm rita view lab          # interactive TUI
+name: soclab-rita
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.1.6
+    container_name: soclab-clickhouse
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
+      interval: 3s
+      start_period: 2s
+      retries: 40
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./deployment/config.xml:/etc/clickhouse-server/users.d/custom_config.xml:ro
+      - ./deployment/timezone.xml:/etc/clickhouse-server/config.d/timezone.xml:ro
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 131070
+        hard: 131070
+    mem_limit: 2g
+  rita:
+    image: ghcr.io/activecm/rita:v5.1.2
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      - DB_ADDRESS=clickhouse:9000
+      - TERM=xterm-256color
+    volumes:
+      - ./config.hjson:/config.hjson:ro
+      - ./rita.env:/.env:ro
+      - ./deployment/http_extensions_list.csv:/deployment/http_extensions_list.csv:ro
+      - ./deployment/threat_intel_feeds:/deployment/threat_intel_feeds:ro
+      - ../../data/out/network/zeek-tsv:/logs:ro
+    profiles: ["cli"]
+volumes:
+  clickhouse-data:

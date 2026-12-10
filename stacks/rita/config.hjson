@@ -1,0 +1,12 @@
+// RITA configuration for the lab (offline: no update check, no online feeds)
+{
+    "update_check_enabled": false,
+    "filtering": {
+        "filter_external_to_internal": true,
+        "internal_subnets": ["10.0.0.0/8"]
+    },
+    "threat_intel": {
+        // lab_feed.txt in deployment/threat_intel_feeds is written by `lab network`
+        "online_feeds": []
+    }
+}
