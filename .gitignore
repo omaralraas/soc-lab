@@ -14,3 +14,5 @@ soar/state/
 # decoded malware-like samples (keep them encoded in git)
 samples/decoded/
 .lab/
+stacks/wazuh/config/wazuh_indexer_ssl_certs/
+stacks/wazuh/upstream/
