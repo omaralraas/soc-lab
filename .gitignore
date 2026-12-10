@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# generated lab data (re-create with: lab generate)
+data/out/
+data/network/
+# SOAR runtime state
+soar/state/
+# local secrets
+.env
+*.local.yml
+# decoded malware-like samples (keep them encoded in git)
+samples/decoded/
+.lab/

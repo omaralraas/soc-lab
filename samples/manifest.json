@@ -1,0 +1,65 @@
+{
+  "msteamsupd.exe": {
+    "malicious": true,
+    "description": "QuillBeacon implant dropped on WS-FIN-07 (fake, non-runnable PE)",
+    "size": 12152,
+    "sha256": "88a8cccf1402de2accc7ff68c028b073e5d2357421d20f83a95ce9c17a372987",
+    "md5": "8acfee1f94e177e1cb25ad3afea3f050"
+  },
+  "Q4_Payroll_Adjustment.xlsm": {
+    "malicious": true,
+    "description": "Phishing attachment with auto-open macro",
+    "size": 1271,
+    "sha256": "f709218d3ab670365d9e7c79e7f2bd05a194150b3c5e2e44855c3ef51c89bdf0",
+    "md5": "cda1ee47e350978a5e013a7c247c48c3"
+  },
+  "a.ps1": {
+    "malicious": true,
+    "description": "Stage-2 PowerShell downloader served by files.dropzone-share.test",
+    "size": 537,
+    "sha256": "0c5abe5227ed4771d3d9fe83fd4500d4b98678e2b2ffffd83ebcd51b5fae66f4",
+    "md5": "6cdbe55be8c44eb446f6c0ad7a576117"
+  },
+  "dnsx.ps1": {
+    "malicious": true,
+    "description": "DNS-tunnel exfiltration script used on SRV-FILE-01",
+    "size": 575,
+    "sha256": "8e51762d8ee879951cb9b2838cd3ffef26feb50c22604a8e29b3b8c428d0dcf3",
+    "md5": "99497f0d6055e31ee6a1f3a315380293"
+  },
+  "img.php": {
+    "malicious": true,
+    "description": "PHP webshell planted on WEB-01",
+    "size": 115,
+    "sha256": "6027ee1dab2e7edcc58e79d6d63b3511bc4bd0639cf180633dcded6533ddc8c6",
+    "md5": "87ed99d081d218094eba41376bab9bd9"
+  },
+  "teams_addin.exe": {
+    "malicious": false,
+    "description": "Benign fake PE (false-positive check)",
+    "size": 9152,
+    "sha256": "ab6415080e73b81b6f93fd0601218188a22fc8260ebe025a509427ee4bdb7729",
+    "md5": "5e3a7f6f209afda1c716a3ec9ab0b63f"
+  },
+  "Invoice_Tracker.xlsx": {
+    "malicious": false,
+    "description": "Benign spreadsheet without macros",
+    "size": 727,
+    "sha256": "3e46b11262595ea7b06d979c885093f1d9bda1b3a22b04cc46fe34d467ca708e",
+    "md5": "e1c93ced7a0afaabedefe59d9b4fbec2"
+  },
+  "track.php": {
+    "malicious": false,
+    "description": "Benign PHP page from WEB-01",
+    "size": 255,
+    "sha256": "496ef95f63a544fac18a2b64429bbd5c013d384e0c85f80903a3d1c8ef933241",
+    "md5": "64efb2160187875ad92f0b650a9fd2a7"
+  },
+  "Get-Inventory.ps1": {
+    "malicious": false,
+    "description": "Benign IT admin script",
+    "size": 316,
+    "sha256": "63397471a45398c979f55dd88c7a1c3a2ceb4e4c624752b90d8fac60d8d0a3f0",
+    "md5": "618218a6c4b75c1e98ccc09e1ea0f520"
+  }
+}

@@ -1,0 +1,40 @@
+[project]
+name = "soc-lab"
+version = "1.0.0"
+description = "Local, free SOC analyst training lab: Splunk, KQL (Sentinel/Defender XDR tables), Wazuh, Zeek, Suricata, RITA, Sigma, YARA, custom SOAR, AI-assisted queries"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6",
+    "requests>=2.31",
+    "jinja2>=3.1",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "yara-python>=4.5",
+    "pysigma>=0.11",
+    "pysigma-backend-splunk>=1.1",
+    "pysigma-backend-kusto>=0.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27", "sigma-cli>=1.0"]
+ai = ["anthropic>=0.40"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "splunk: needs the Splunk stack running and loaded (lab up splunk; lab load splunk)",
+    "kusto: needs the Kusto emulator running and loaded (lab up kusto; lab load kusto)",
+    "network: needs Docker to run Zeek and Suricata on the lab pcap",
+    "rita: needs the RITA stack",
+    "wazuh: needs the Wazuh stack running",
+    "ai: needs an LLM backend (Ollama or ANTHROPIC_API_KEY)",
+]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]
