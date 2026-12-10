@@ -167,6 +167,9 @@ def score(run, add: dict | None = None, **_):
             why.append(f"+{int(pts)} {label}")
     s = min(100, s)
     sev = "critical" if s >= 80 else "high" if s >= 60 else "medium" if s >= 40 else "low"
+    from .models import SEVERITIES
+    if SEVERITIES.index(run.alert.severity) > SEVERITIES.index(sev):  # never below the alert's own severity
+        sev = run.alert.severity
     run.ctx["score"] = s
     run.store.update_case(run.case_id, score=s, severity=sev)
     run.log(f"Risk score {s} -> {sev}: " + ", ".join(why))

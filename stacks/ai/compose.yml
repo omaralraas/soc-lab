@@ -1,0 +1,25 @@
+# Local LLM for the AI query assistant (free, offline once the model is downloaded).
+# Uses the NVIDIA GPU when Docker Desktop can see it; delete the `deploy:` block to force CPU.
+#   lab up ai            start Ollama on http://localhost:11434
+#   lab ai kql "..."     ask for a query (the model is pulled on first use, ~4.7 GB)
+name: soclab-ai
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: soclab-ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+volumes:
+  ollama-models:
