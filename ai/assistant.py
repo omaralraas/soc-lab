@@ -90,6 +90,18 @@ def run_query(lang: str, query: str) -> list[dict]:
     return Kusto().query(query)
 
 
+KQL_MISUSE = [  # common small-model mistakes -> what to do instead
+    (r"\bcountof\s*\(", "countof() counts occurrences of a substring inside a string. To count distinct things use "
+                         "dcount(x) inside summarize; to count items in an array use array_length(arr)."),
+    (r"count\s*\(\s*distinct", "KQL has no COUNT(DISTINCT x): use dcount(x) inside summarize."),
+    (r"\bgroup\s+by\b", "KQL has no GROUP BY: use `| summarize ... by col`."),
+    (r"\bhaving\b", "KQL has no HAVING: filter with `| where` after summarize."),
+    (r"\blike\s+'", "KQL has no LIKE: use contains / startswith / endswith / matches regex."),
+    (r"\blen\s*\(", "Use strlen() for strings and array_length() for arrays."),
+    (r"\bselect\b.+\bfrom\b", "This is SQL. KQL starts with the table name, then | where | summarize | project."),
+]
+
+
 def _close(name: str, candidates: list[str]) -> list[str]:
     import difflib
     low = {c.lower(): c for c in candidates}
@@ -102,6 +114,9 @@ def repair_hint(lang: str, query: str, question: str, error: str | None) -> str:
     from .schema import KQL_HINTS, SPL_HINTS, _pick, _spl_fields, kusto_schema
     tips = []
     if lang == "kql":
+        for pat, tip in KQL_MISUSE:
+            if re.search(pat, query, re.I) or (error and re.search(pat, error, re.I)):
+                tips.append(tip)
         if re.search(r'(=~|==|!=|!~|in~?\s*\()\s*"[^"]*\*', query):
             tips.append('KQL has no wildcards in ==, =~ or in(): "*\\EXCEL.EXE" never matches. Use endswith "\\EXCEL.EXE" '
                         '(SPL "*X"), startswith (SPL "X*") or contains / has (SPL "*X*").')
@@ -154,6 +169,55 @@ def diagnose_empty_spl(query: str) -> str:
     return ""
 
 
+def _kql_stages(query: str) -> list[str]:
+    """Split a KQL query on top-level pipes (not inside strings, brackets or parentheses)."""
+    stages, buf, depth, quote = [], "", 0, None
+    for ch in query:
+        if quote:
+            buf += ch
+            if ch == quote:
+                quote = None
+            continue
+        if ch in "\"'":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "|" and depth == 0:
+            stages.append(buf.strip())
+            buf = ""
+            continue
+        buf += ch
+    stages.append(buf.strip())
+    return [st for st in stages if st]
+
+
+def diagnose_empty_kql(query: str) -> str:
+    """Run the pipeline one stage at a time; report the stage that empties it plus a row from just before."""
+    from labctl.engines import Kusto
+    if query.lstrip().startswith("let ") or ";" in query:
+        return ""  # multi-statement queries: skip (keep it simple and safe)
+    stages = _kql_stages(query)
+    for i in range(1, len(stages)):
+        before = " | ".join(stages[:i])
+        try:
+            rows_before = Kusto().query(f"{before} | take 3")
+            n_after = Kusto().query(" | ".join(stages[: i + 1]) + " | count")[0]["Count"]
+        except Exception:  # noqa: BLE001
+            return ""
+        if rows_before and n_after == 0:
+            sample = "; ".join(f"{k}={_short(v)}" for k, v in rows_before[0].items())[:600]
+            return (f"Rows disappear at the stage `| {stages[i]}`. Just before it a row looks like: {sample}. "
+                    "Compare that row with what this stage expects (which column, which value, which type).")
+    return ""
+
+
+def _short(v, n=60) -> str:
+    t = json.dumps(v, default=str) if isinstance(v, (dict, list)) else str(v)
+    return t if len(t) <= n else t[:n] + "..."
+
+
 def generate_query(lang: str, question: str, run: bool = True, max_attempts: int = 4, backend=None,
                    source_query: str | None = None, source_lang: str | None = None) -> dict:
     from labctl.engines import QueryError
@@ -176,7 +240,7 @@ def generate_query(lang: str, question: str, run: bool = True, max_attempts: int
               "engine_error": None, "explanation": "", "preview": []}
     empty_warnings = 0
     for attempt in range(1, max_attempts + 1):
-        reply = llm.chat(SYSTEM[lang], messages)
+        reply = llm.chat(SYSTEM[lang], messages, attempt=attempt)
         query, explanation = _extract(reply)
         result.update(query=query, explanation=explanation, attempts=attempt)
         if not run:
@@ -200,13 +264,16 @@ def generate_query(lang: str, question: str, run: bool = True, max_attempts: int
         if rows or empty_warnings >= 2 or attempt == max_attempts:
             return result
         empty_warnings += 1
-        hint = repair_hint(lang, query, question, None)
-        if lang == "spl":
-            hint = (diagnose_empty_spl(query) + " " + hint).strip()
-        messages += [{"role": "assistant", "content": reply},
-                     {"role": "user", "content": f"{hint} It ran but returned 0 rows. Check the field names and values against "
-                                                 "the sample rows (case, exact strings, string vs number). If 0 rows "
-                                                 "is truly the right answer, return the same query again."}]
+        diag = diagnose_empty_spl(query) if lang == "spl" else diagnose_empty_kql(query)
+        hint = (diag + " " + repair_hint(lang, query, question, None)).strip()
+        if diag:  # we know where the rows vanish: no "maybe 0 is right" escape hatch
+            fb = (f"It ran but returned 0 rows. {hint}\nRe-read the question: {question}\n"
+                  "Rewrite that stage so it answers the question.")
+        else:
+            fb = (f"{hint} It ran but returned 0 rows. Check the field names and values against the sample rows "
+                  "(case, exact strings, string vs number). If 0 rows is truly the right answer, return the same "
+                  "query again.")
+        messages += [{"role": "assistant", "content": reply}, {"role": "user", "content": fb}]
     return result
 
 
@@ -295,7 +362,7 @@ def draft_playbook(description: str, backend=None, max_attempts: int = 3) -> dic
     errs: list[str] = []
     text = ""
     for attempt in range(1, max_attempts + 1):
-        reply = llm.chat(system, messages, max_tokens=4096)
+        reply = llm.chat(system, messages, max_tokens=4096, attempt=attempt)
         text, _ = _extract(reply)
         pb, errs = _validate_playbook(text)
         if not errs:

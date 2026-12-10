@@ -43,12 +43,15 @@ class Ollama:
             r = requests.post(f"{OLLAMA_URL}/api/pull", json={"model": self.model, "stream": False}, timeout=3600)
             r.raise_for_status()
 
-    def chat(self, system: str, messages: list[dict], max_tokens: int = 2048) -> str:
+    def chat(self, system: str, messages: list[dict], max_tokens: int = 2048, attempt: int = 1) -> str:
+        # first answer deterministic (same question -> same answer); re-asks get a little randomness so the
+        # model can climb out of a wrong idea instead of repeating it
+        temp, seed = (0, 42) if attempt <= 1 else (0.5, 42 + attempt)
         try:
             r = requests.post(f"{OLLAMA_URL}/api/chat", timeout=600, json={
                 "model": self.model, "stream": False,
                 "messages": [{"role": "system", "content": system}] + messages,
-                "options": {"temperature": 0.1, "num_predict": max_tokens, "num_ctx": 8192}})
+                "options": {"temperature": temp, "seed": seed, "num_predict": max_tokens, "num_ctx": 8192}})
             r.raise_for_status()
         except requests.RequestException as e:
             raise LLMError(f"Ollama request failed ({e}). Start it with: lab up ai") from e
@@ -76,7 +79,7 @@ class Claude:
             return False
         return self.has_credentials()
 
-    def chat(self, system: str, messages: list[dict], max_tokens: int = 16000) -> str:
+    def chat(self, system: str, messages: list[dict], max_tokens: int = 16000, attempt: int = 1) -> str:
         import anthropic
         client = anthropic.Anthropic()
         try:
