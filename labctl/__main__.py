@@ -169,6 +169,18 @@ def cmd_alerts(a):
         sentinel.run_rules(post_to_soar=True)
 
 
+def cmd_lesson(a):
+    from . import lessons
+    if a.action == "list":
+        lessons.list_lessons()
+    elif a.action == "start":
+        if a.number is None:
+            sys.exit("Which lesson?  e.g.  lab lesson start 03   (see: lab lesson list)")
+        lessons.start(a.number)
+    else:
+        lessons.stop(a.number, wipe=a.wipe)
+
+
 def cmd_attack(a):
     from . import attack
     attack.write_layer()
@@ -208,6 +220,14 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     stacks = ["splunk", "kusto", "wazuh", "rita", "ai", "soar"]
 
+    s = sub.add_parser("lesson", help="start exactly what one lesson needs / clean up after it: lesson start 03 | lesson stop 03 | lesson list",
+                       description="start NN: stop unneeded services, create the lesson's data, start its services. "
+                                   "stop NN: stop them, reset lesson state, free memory (--wipe also deletes stored data). "
+                                   "stop without a number: every lab service.")
+    s.add_argument("action", choices=["start", "stop", "list"])
+    s.add_argument("number", nargs="?", help="lesson number 00-15")
+    s.add_argument("--wipe", action="store_true", help="with stop: also delete stored data (next start rebuilds it)")
+    s.set_defaults(func=cmd_lesson)
     s = sub.add_parser("doctor", help="check Docker, memory, ports and images")
     s.set_defaults(func=cmd_doctor)
     s = sub.add_parser("generate", help="generate the incident-day data (all log formats + pcap)")
