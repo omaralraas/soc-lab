@@ -18,6 +18,7 @@ Run `.\lab doctor` first. It checks Docker, memory, `vm.max_map_count`, images a
 | No Wazuh alerts after `lab wazuh replay` | Wait ~30 s; search `wazuh-alerts-*` for "Last 24 hours" *of real time* (replay timestamps are when they were ingested). |
 | SOAR gets no Splunk/Wazuh alerts | The SOAR must be up: `.\lab up soar` (or `.\lab soar` in a terminal). Containers reach it at `host.docker.internal:5000`. |
 | Edited a playbook, nothing changed | Playbooks load at start: `docker restart soclab-soar`. |
+| Web console (Ask AI, SOAR) behaves like an older version | The container loads the lab's Python code when it starts. After any update: `docker restart soclab-soar`. |
 | `lab ai` is slow | First call loads the model (~20 s). With a GPU each answer takes ~5–20 s; on CPU only, 30–90 s. |
 | `lab ai`: "No AI backend available" | `.\lab start ai` (local, free), or for Claude: `ant auth login` (or set `ANTHROPIC_API_KEY`). |
 | Port already in use | Another program uses 8000/8080/8443/5000. Stop it or change the port in `stacks/<stack>/compose.yml`. |
