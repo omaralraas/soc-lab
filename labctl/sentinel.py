@@ -141,6 +141,6 @@ def run_rules(post_to_soar: bool = True, quiet: bool = False) -> dict:
         for name, res in summary.items():
             print(f"  {str(res):<32} {name}")
         if post_to_soar and soar_ok is False:
-            print("! SOAR not reachable on :5000 - start it with `lab soar` (incidents were still written to Kusto).")
+            print("! SOAR not reachable on :5000 - start it with `lab up soar` (incidents were still written to Kusto).")
     _ = Path
     return summary

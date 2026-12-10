@@ -99,6 +99,6 @@ def run() -> None:
     lines = _alert_lines(["5710", "5760", "5763", "651", "5715", "554", "100220"], since)
     print("\n".join(lines) if lines else "  (no alerts yet - give it 30 s and look in the dashboard)")
     print("\nExplore: dashboard https://localhost:8443 -> Threat Hunting, filter agent.name: web01-live")
-    print("         SOAR http://localhost:5000 (level 10+ alerts arrive while `lab soar` runs)")
+    print("         SOAR http://localhost:5000 (level 10+ alerts arrive while the SOAR runs: lab up soar)")
     print("         docker exec -it soclab-web01 bash   (look at /var/log/auth.log, iptables -S, /var/ossec/logs)")
     print("Clean up: docker rm -f soclab-attacker1 soclab-attacker2 ; docker compose -f stacks/wazuh/live/compose.yml down")

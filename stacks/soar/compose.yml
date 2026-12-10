@@ -1,0 +1,24 @@
+# SOAR + lab console (http://localhost:5000) as an always-on container.
+#   lab up soar      start (also restarts automatically with Docker Desktop)
+#   lab down soar    stop - then `lab soar` runs the same app in your terminal instead
+name: soclab-soar
+services:
+  soar:
+    build:
+      context: ../..
+      dockerfile: stacks/soar/Dockerfile
+    image: soclab/soar:1
+    container_name: soclab-soar
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ../..:/lab              # code, playbooks and soar/state live in the repo
+    environment:
+      SPLUNK_URL: https://host.docker.internal:8089
+      SPLUNK_HEC_URL: https://host.docker.internal:8088
+      KUSTO_URL: http://host.docker.internal:8080
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 512m
+    restart: unless-stopped

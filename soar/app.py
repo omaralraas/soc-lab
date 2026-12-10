@@ -216,9 +216,18 @@ def healthz():
 
 
 def serve(port: int = 5000) -> None:
+    import os
+    import socket
+
     import uvicorn
+    host = os.environ.get("SOAR_HOST", "127.0.0.1")  # 0.0.0.0 inside the soar container
+    if host == "127.0.0.1":
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", port)) == 0:
+                raise SystemExit(f"Port {port} is in use - the SOAR container is probably already running "
+                                 f"(http://localhost:{port}). Stop it with `lab down soar` to run it here instead.")
     print(f"SOAR + lab console on http://localhost:{port}   (Ctrl+C to stop)")
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+    uvicorn.run(app, host=host, port=port, log_level="warning")
 
 
 _ = (Path, yaml)

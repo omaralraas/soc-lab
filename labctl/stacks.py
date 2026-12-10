@@ -12,15 +12,17 @@ COMPOSE = {
     "wazuh": STACKS / "wazuh" / "compose.yml",
     "rita": STACKS / "rita" / "compose.yml",
     "ai": STACKS / "ai" / "compose.yml",
+    "soar": STACKS / "soar" / "compose.yml",
 }
 # rough steady-state memory, used to warn before you overload a 16 GB laptop
-MEMORY_GB = {"splunk": 2.5, "kusto": 2.0, "wazuh": 4.0, "rita": 0.7, "ai": 1.0}
+MEMORY_GB = {"splunk": 2.5, "kusto": 2.0, "wazuh": 4.0, "rita": 0.7, "ai": 1.0, "soar": 0.2}
 URLS = {
     "splunk": "Splunk Web      http://localhost:8000   (admin / SocLab!2026)",
-    "kusto": "Kusto (KQL)     http://localhost:8080   (query it at http://localhost:5000/kql once `lab soar` runs)",
+    "kusto": "Kusto (KQL)     http://localhost:8080   (query it in the console at http://localhost:5000/kql)",
     "wazuh": "Wazuh dashboard https://localhost:8443  (admin / SecretPassword)",
     "rita": "RITA            lab rita view   (terminal UI)",
     "ai": "Ollama (AI)     http://localhost:11434   (lab ai kql \"...\")",
+    "soar": "SOAR + KQL      http://localhost:5000    (cases, playbooks, Logs/KQL console)",
 }
 
 
@@ -56,6 +58,8 @@ def up(stack: str) -> None:
               f"Docker has. Consider `lab down {' '.join(others)}` first.")
     if stack == "rita":
         compose(stack, "up", "-d", "--wait", "clickhouse")
+    elif stack == "soar":
+        compose(stack, "up", "-d", "--build")
     else:
         compose(stack, "up", "-d")
     print(f"{stack} started. {URLS[stack]}")

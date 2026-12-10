@@ -206,7 +206,7 @@ def cmd_facts(a):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="lab", description="Meridian Freight SOC lab. Start here: lab doctor, then lab start splunk")
     sub = p.add_subparsers(dest="cmd", required=True)
-    stacks = ["splunk", "kusto", "wazuh", "rita", "ai"]
+    stacks = ["splunk", "kusto", "wazuh", "rita", "ai", "soar"]
 
     s = sub.add_parser("doctor", help="check Docker, memory, ports and images")
     s.set_defaults(func=cmd_doctor)
