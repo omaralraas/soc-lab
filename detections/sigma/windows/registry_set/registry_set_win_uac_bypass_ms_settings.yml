@@ -1,0 +1,16 @@
+title: UAC Bypass via ms-settings Shell Open Command Hijack
+id: 3b08da26-7980-53c9-ba1f-2b46d6daf9f2
+status: test
+description: HKCU ms-settings\Shell\Open\command set - fodhelper/computerdefaults UAC bypass.
+tags: [attack.privilege-escalation, attack.t1548.002]
+logsource: {category: registry_set, product: windows}
+detection:
+  selection:
+    TargetObject|contains: '\ms-settings\Shell\Open\command'
+  condition: selection
+falsepositives: [Unlikely]
+level: high
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

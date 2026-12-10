@@ -1,0 +1,2 @@
+``` Sigma: UAC Bypass via ms-settings Shell Open Command Hijack  (registry_set_win_uac_bypass_ms_settings.yml, id 3b08da26-7980-53c9-ba1f-2b46d6daf9f2) | ATT&CK: T1548.002  level: high ```
+index=sysmon EventID=13 TargetObject="*\\ms-settings\\Shell\\Open\\command*"

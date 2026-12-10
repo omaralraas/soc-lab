@@ -1,0 +1,2 @@
+``` Sigma: Office Application Spawning a Shell or Script Host  (proc_creation_win_office_spawns_shell.yml, id 51dcc421-7fa3-53a6-96b5-39e756df636a) | ATT&CK: T1204.002, T1566.001  level: high ```
+index=sysmon EventID=1 ParentImage IN ("*\\EXCEL.EXE", "*\\WINWORD.EXE", "*\\POWERPNT.EXE", "*\\OUTLOOK.EXE", "*\\MSACCESS.EXE") Image IN ("*\\cmd.exe", "*\\powershell.exe", "*\\pwsh.exe", "*\\wscript.exe", "*\\cscript.exe", "*\\mshta.exe", "*\\rundll32.exe", "*\\regsvr32.exe")

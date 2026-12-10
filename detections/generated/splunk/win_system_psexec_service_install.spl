@@ -1,0 +1,2 @@
+``` Sigma: PsExec Service Installed  (win_system_psexec_service_install.yml, id ea57c257-9681-5fac-bd38-7fdfc25794b2) | ATT&CK: T1569.002, T1021.002  level: medium ```
+index=wineventlog source="WinEventLog:System" EventID=7045 ServiceName="PSEXESVC"

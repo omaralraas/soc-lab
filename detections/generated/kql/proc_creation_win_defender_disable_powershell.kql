@@ -1,0 +1,4 @@
+// Sigma: Microsoft Defender Disabled or Excluded via PowerShell  (proc_creation_win_defender_disable_powershell.yml, id 9b0ba0e3-6e39-50e6-98c7-285f2a64b2a9)
+// ATT&CK: T1685  level: high
+DeviceProcessEvents
+| where (ProcessCommandLine contains "Set-MpPreference" or ProcessCommandLine contains "Add-MpPreference") and (ProcessCommandLine contains "-DisableRealtimeMonitoring" or ProcessCommandLine contains "-DisableIOAVProtection" or ProcessCommandLine contains "-DisableBehaviorMonitoring" or ProcessCommandLine contains "-ExclusionPath" or ProcessCommandLine contains "-ExclusionProcess")

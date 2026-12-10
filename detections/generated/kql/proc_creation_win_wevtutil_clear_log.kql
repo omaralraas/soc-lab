@@ -1,0 +1,4 @@
+// Sigma: Event Log Cleared with wevtutil  (proc_creation_win_wevtutil_clear_log.yml, id f1007a18-24a4-50ed-b028-54497413d7ce)
+// ATT&CK: T1685.005  level: high
+DeviceProcessEvents
+| where FolderPath endswith "\\wevtutil.exe" and (ProcessCommandLine contains " cl " or ProcessCommandLine contains " clear-log ")

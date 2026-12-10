@@ -1,0 +1,4 @@
+// Sigma: Domain Controller or Trust Discovery with nltest  (proc_creation_win_nltest_dc_trust_discovery.yml, id d944c66c-ba5d-5cb9-bbfa-785532a0c16c)
+// ATT&CK: T1482, T1018  level: medium
+DeviceProcessEvents
+| where FolderPath endswith "\\nltest.exe" and (ProcessCommandLine contains "/dclist" or ProcessCommandLine contains "/domain_trusts" or ProcessCommandLine contains "/all_trusts")

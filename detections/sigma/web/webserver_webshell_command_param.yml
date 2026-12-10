@@ -1,0 +1,16 @@
+title: Webshell Command Passed in URL Parameter
+id: 8210c79a-a402-5b17-9c16-fb12bec3e8ed
+status: test
+description: Requests to a PHP file with an OS command in the c= parameter.
+tags: [attack.persistence, attack.t1505.003]
+logsource: {category: webserver}
+detection:
+  selection:
+    cs-uri-query|re: '(^|&)c=(id|uname|cat|ls|wget|curl|whoami|ps|netstat|chmod|crontab)'
+  condition: selection
+falsepositives: [Applications that genuinely use a c= parameter (check the values)]
+level: high
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

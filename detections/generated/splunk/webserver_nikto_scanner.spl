@@ -1,0 +1,2 @@
+``` Sigma: Nikto Web Vulnerability Scanner  (webserver_nikto_scanner.yml, id 93e985d8-4848-543a-933a-fc65fd10261b) | ATT&CK: T1595.002  level: low ```
+index=web sourcetype=access_combined useragent="*Nikto*"

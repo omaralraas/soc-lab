@@ -1,0 +1,16 @@
+title: SSH Brute Force (20+ failures from one source in 5 minutes)
+id: 03f3d674-ae05-5f87-ba5a-f1d844e6ba9c
+description: Sigma correlation rule counting SSH failures per source IP.
+correlation:
+  type: event_count
+  rules: [ssh_failed_password]
+  group-by: [src]
+  timespan: 5m
+  condition:
+    gte: 20
+tags: [attack.credential-access, attack.t1110.001]
+level: high
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

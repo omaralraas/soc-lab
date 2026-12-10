@@ -1,0 +1,18 @@
+title: Renamed PsExec Execution
+id: a12388ac-e042-5e18-8842-6b41d958becf
+status: test
+description: A binary whose PE metadata says it is PsExec (OriginalFileName psexec.c) runs under a different file name.
+tags: [attack.execution, attack.t1569.002, attack.stealth, attack.t1036.003, attack.lateral-movement, attack.t1021.002]
+logsource: {category: process_creation, product: windows}
+detection:
+  selection:
+    OriginalFileName: 'psexec.c'
+  filter_main_real_name:
+    Image|endswith: ['\PsExec.exe', '\PsExec64.exe']
+  condition: selection and not 1 of filter_main_*
+falsepositives: [Admins renaming tools (should not happen)]
+level: high
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

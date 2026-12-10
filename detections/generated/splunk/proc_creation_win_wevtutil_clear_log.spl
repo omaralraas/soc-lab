@@ -1,0 +1,2 @@
+``` Sigma: Event Log Cleared with wevtutil  (proc_creation_win_wevtutil_clear_log.yml, id f1007a18-24a4-50ed-b028-54497413d7ce) | ATT&CK: T1685.005  level: high ```
+index=sysmon EventID=1 Image="*\\wevtutil.exe" CommandLine IN ("* cl *", "* clear-log *")

@@ -1,0 +1,3 @@
+``` Sigma: DNS Query With a Very Long Base32 Label (DNS Tunnelling)  (dns_query_win_long_base32_label.yml, id 1c306cb1-6d07-5cdd-9f73-875ccb2505f9) | ATT&CK: T1048.003, T1071.004  level: high ```
+index=sysmon EventID=22 *
+| regex QueryName="^[a-z2-7]{40,}\\."

@@ -1,0 +1,2 @@
+``` Sigma: Domain User Created with net.exe  (proc_creation_win_net_user_add_domain.yml, id a7d74cee-d90f-50af-b214-6c8d30e34cbf) | ATT&CK: T1136.002  level: high ```
+index=sysmon EventID=1 Image IN ("*\\net.exe", "*\\net1.exe") CommandLine="* user *" CommandLine="*/add*" CommandLine="*/domain*"

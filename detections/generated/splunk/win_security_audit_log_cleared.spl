@@ -1,0 +1,2 @@
+``` Sigma: Security Audit Log Cleared  (win_security_audit_log_cleared.yml, id 761db983-91a2-5a85-8841-b151d7dd0792) | ATT&CK: T1685.005  level: high ```
+index=wineventlog source="WinEventLog:Security" EventID=1102

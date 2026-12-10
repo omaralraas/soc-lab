@@ -1,0 +1,19 @@
+title: Run Key Persistence Pointing to a User Profile Path
+id: 5988e32e-b3a6-59d2-9a6f-f4da1fef9fd5
+status: test
+description: A Run/RunOnce value whose data lives under AppData or Users\Public. OneDrive's own Run key is filtered.
+tags: [attack.persistence, attack.t1547.001]
+logsource: {category: registry_set, product: windows}
+detection:
+  selection:
+    TargetObject|contains: '\CurrentVersion\Run'
+    Details|contains: ['\AppData\', '\Users\Public\', '\Temp\']
+  filter_optional_onedrive:
+    Details|endswith: '\Microsoft\OneDrive\OneDrive.exe" /background'
+  condition: selection and not 1 of filter_optional_*
+falsepositives: [Per-user software that autostarts from AppData]
+level: medium
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

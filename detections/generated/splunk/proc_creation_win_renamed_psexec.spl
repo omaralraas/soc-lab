@@ -1,0 +1,2 @@
+``` Sigma: Renamed PsExec Execution  (proc_creation_win_renamed_psexec.yml, id a12388ac-e042-5e18-8842-6b41d958becf) | ATT&CK: T1569.002, T1036.003, T1021.002  level: high ```
+index=sysmon EventID=1 OriginalFileName="psexec.c" NOT (Image IN ("*\\PsExec.exe", "*\\PsExec64.exe"))

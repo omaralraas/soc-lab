@@ -1,0 +1,2 @@
+``` Sigma: Domain Admins Group Enumeration with net.exe  (proc_creation_win_net_domain_admins_discovery.yml, id aec719a6-a645-5869-8fdf-6d0a3cd27c3b) | ATT&CK: T1069.002  level: medium ```
+index=sysmon EventID=1 Image IN ("*\\net.exe", "*\\net1.exe") CommandLine="*group*" CommandLine="*domain admins*"

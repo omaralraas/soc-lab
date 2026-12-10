@@ -1,0 +1,3 @@
+``` Sigma: Webshell Command Passed in URL Parameter  (webserver_webshell_command_param.yml, id 8210c79a-a402-5b17-9c16-fb12bec3e8ed) | ATT&CK: T1505.003  level: high ```
+index=web sourcetype=access_combined *
+| regex uri_query="(^|&)c=(id|uname|cat|ls|wget|curl|whoami|ps|netstat|chmod|crontab)"

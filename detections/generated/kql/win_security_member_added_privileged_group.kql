@@ -1,0 +1,4 @@
+// Sigma: Member Added to a Privileged Domain or Local Group  (win_security_member_added_privileged_group.yml, id 18224f7e-e86c-53b7-9c45-4d602c5c2d6a)
+// ATT&CK: T1098  level: high
+SecurityEvent
+| where (EventID in (4728, 4732, 4756)) and (TargetUserName in~ ("Domain Admins", "Enterprise Admins", "Administrators", "Schema Admins"))

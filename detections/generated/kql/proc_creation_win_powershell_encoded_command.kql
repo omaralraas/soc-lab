@@ -1,0 +1,4 @@
+// Sigma: PowerShell Encoded Command  (proc_creation_win_powershell_encoded_command.yml, id eaa20896-1d6a-5ee1-9bae-dc27b7ff0968)
+// ATT&CK: T1059.001, T1027  level: medium
+DeviceProcessEvents
+| where ((FolderPath endswith "\\powershell.exe" or ProcessVersionInfoOriginalFileName =~ "PowerShell.EXE") and (ProcessCommandLine contains " -enc " or ProcessCommandLine contains " -EncodedCommand " or ProcessCommandLine contains " -ec ")) and (not(InitiatingProcessFolderPath endswith "\\CCM\\CcmExec.exe"))

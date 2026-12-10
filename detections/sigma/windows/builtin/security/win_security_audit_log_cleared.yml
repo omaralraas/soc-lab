@@ -1,0 +1,16 @@
+title: Security Audit Log Cleared
+id: 761db983-91a2-5a85-8841-b151d7dd0792
+status: test
+description: Event 1102 - the Security event log was cleared.
+tags: [attack.defense-impairment, attack.t1685.005]
+logsource: {product: windows, service: security}
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+falsepositives: [Rare, approved maintenance]
+level: high
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

@@ -1,0 +1,2 @@
+``` Sigma: Run Key Persistence Pointing to a User Profile Path  (registry_set_win_run_key_user_path.yml, id 5988e32e-b3a6-59d2-9a6f-f4da1fef9fd5) | ATT&CK: T1547.001  level: medium ```
+index=sysmon EventID=13 TargetObject="*\\CurrentVersion\\Run*" Details IN ("*\\AppData\\*", "*\\Users\\Public\\*", "*\\Temp\\*") NOT Details="*\\Microsoft\\OneDrive\\OneDrive.exe\" /background"

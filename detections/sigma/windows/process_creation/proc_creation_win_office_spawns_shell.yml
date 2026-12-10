@@ -1,0 +1,18 @@
+title: Office Application Spawning a Shell or Script Host
+id: 51dcc421-7fa3-53a6-96b5-39e756df636a
+status: test
+description: An Office application started a command shell, PowerShell or a script host - typical of a malicious macro.
+tags: [attack.execution, attack.t1204.002, attack.initial-access, attack.t1566.001]
+logsource: {category: process_creation, product: windows}
+detection:
+  selection_parent:
+    ParentImage|endswith: ['\EXCEL.EXE', '\WINWORD.EXE', '\POWERPNT.EXE', '\OUTLOOK.EXE', '\MSACCESS.EXE']
+  selection_child:
+    Image|endswith: ['\cmd.exe', '\powershell.exe', '\pwsh.exe', '\wscript.exe', '\cscript.exe', '\mshta.exe', '\rundll32.exe', '\regsvr32.exe']
+  condition: all of selection_*
+falsepositives: [Line-of-business add-ins that call scripts (baseline them by parent command line)]
+level: high
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

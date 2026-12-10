@@ -1,0 +1,7 @@
+``` Sigma: SSH Brute Force (20+ failures from one source in 5 minutes)  (lnx_sshd_bruteforce_correlation.yml, id 03f3d674-ae05-5f87-ba5a-f1d844e6ba9c) | ATT&CK: T1110.001  level: high ```
+index=linux sourcetype=linux_secure "Failed password"
+
+| bin _time span=5m
+| stats count as event_count by _time src
+
+| search event_count >= 20

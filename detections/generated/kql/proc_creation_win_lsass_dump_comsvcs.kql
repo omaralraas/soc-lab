@@ -1,0 +1,4 @@
+// Sigma: LSASS Memory Dump via comsvcs.dll MiniDump  (proc_creation_win_lsass_dump_comsvcs.yml, id b4aac7b2-8d91-56e7-ad64-f268ea8a90fb)
+// ATT&CK: T1003.001  level: critical
+DeviceProcessEvents
+| where ProcessCommandLine contains "comsvcs" and ProcessCommandLine contains "MiniDump"

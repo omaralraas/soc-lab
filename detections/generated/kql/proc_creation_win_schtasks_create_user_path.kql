@@ -1,0 +1,4 @@
+// Sigma: Scheduled Task Created Pointing to a User-Writable Path  (proc_creation_win_schtasks_create_user_path.yml, id e42256d8-eca9-527d-9595-ee064ef0a0e3)
+// ATT&CK: T1053.005  level: high
+DeviceProcessEvents
+| where (FolderPath endswith "\\schtasks.exe" and ProcessCommandLine contains "/create") and (ProcessCommandLine contains "\\AppData\\" or ProcessCommandLine contains "\\Users\\Public\\" or ProcessCommandLine contains "\\Temp\\" or ProcessCommandLine contains "\\PerfLogs\\")

@@ -1,0 +1,4 @@
+// Sigma: Run Key Persistence Pointing to a User Profile Path  (registry_set_win_run_key_user_path.yml, id 5988e32e-b3a6-59d2-9a6f-f4da1fef9fd5)
+// ATT&CK: T1547.001  level: medium
+DeviceRegistryEvents
+| where (RegistryKey contains "\\CurrentVersion\\Run" and (RegistryValueData contains "\\AppData\\" or RegistryValueData contains "\\Users\\Public\\" or RegistryValueData contains "\\Temp\\")) and (not(RegistryValueData endswith "\\Microsoft\\OneDrive\\OneDrive.exe\" /background"))

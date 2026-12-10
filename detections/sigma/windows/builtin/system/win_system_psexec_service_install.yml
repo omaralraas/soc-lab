@@ -1,0 +1,17 @@
+title: PsExec Service Installed
+id: ea57c257-9681-5fac-bd38-7fdfc25794b2
+status: test
+description: Service Control Manager event 7045 for PSEXESVC. Fires for admins too - triage by source host and account.
+tags: [attack.execution, attack.t1569.002, attack.lateral-movement, attack.t1021.002]
+logsource: {product: windows, service: system}
+detection:
+  selection:
+    EventID: 7045
+    ServiceName: 'PSEXESVC'
+  condition: selection
+falsepositives: [IT administrators using Sysinternals PsExec]
+level: medium
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

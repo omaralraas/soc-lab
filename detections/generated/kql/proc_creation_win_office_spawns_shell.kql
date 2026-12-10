@@ -1,0 +1,4 @@
+// Sigma: Office Application Spawning a Shell or Script Host  (proc_creation_win_office_spawns_shell.yml, id 51dcc421-7fa3-53a6-96b5-39e756df636a)
+// ATT&CK: T1204.002, T1566.001  level: high
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath endswith "\\EXCEL.EXE" or InitiatingProcessFolderPath endswith "\\WINWORD.EXE" or InitiatingProcessFolderPath endswith "\\POWERPNT.EXE" or InitiatingProcessFolderPath endswith "\\OUTLOOK.EXE" or InitiatingProcessFolderPath endswith "\\MSACCESS.EXE") and (FolderPath endswith "\\cmd.exe" or FolderPath endswith "\\powershell.exe" or FolderPath endswith "\\pwsh.exe" or FolderPath endswith "\\wscript.exe" or FolderPath endswith "\\cscript.exe" or FolderPath endswith "\\mshta.exe" or FolderPath endswith "\\rundll32.exe" or FolderPath endswith "\\regsvr32.exe")

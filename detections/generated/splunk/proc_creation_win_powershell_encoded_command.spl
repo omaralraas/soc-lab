@@ -1,0 +1,2 @@
+``` Sigma: PowerShell Encoded Command  (proc_creation_win_powershell_encoded_command.yml, id eaa20896-1d6a-5ee1-9bae-dc27b7ff0968) | ATT&CK: T1059.001, T1027  level: medium ```
+index=sysmon EventID=1 Image="*\\powershell.exe" OR OriginalFileName="PowerShell.EXE" CommandLine IN ("* -enc *", "* -EncodedCommand *", "* -ec *") NOT ParentImage="*\\CCM\\CcmExec.exe"

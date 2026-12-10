@@ -1,0 +1,27 @@
+# Expected hit counts on the generated scenario (seed 1337).
+# If you change the scenario or a rule, update the number here in the same commit and say why.
+sigma:
+  lnx_sshd_failed_password:                       {splunk: 437}    # 411 brute force + 26 background scanners
+  lnx_sshd_bruteforce_correlation:                {splunk: 2}      # two 5-minute buckets >= 20 failures
+  webserver_nikto_scanner:                        {splunk: 132}
+  webserver_webshell_command_param:               {splunk: 10}
+  dns_query_win_long_base32_label:                {splunk: 636, kusto: 636}
+  proc_access_win_lsass_full_access:              {splunk: 1, kusto: 1}
+  proc_creation_win_defender_disable_powershell:  {splunk: 1, kusto: 1}
+  proc_creation_win_lsass_dump_comsvcs:           {splunk: 2, kusto: 2}   # cmd.exe /c ... and rundll32 itself
+  proc_creation_win_net_domain_admins_discovery:  {splunk: 4, kusto: 4}   # recon (net+net1) and the backdoor add (net+net1)
+  proc_creation_win_net_user_add_domain:          {splunk: 2, kusto: 2}
+  proc_creation_win_nltest_dc_trust_discovery:    {splunk: 1, kusto: 1}   # IT's nltest /dsgetdc is not matched
+  proc_creation_win_office_spawns_shell:          {splunk: 1, kusto: 1}
+  proc_creation_win_powershell_encoded_command:   {splunk: 1, kusto: 1}   # 144 SCCM runs are filtered out
+  proc_creation_win_rar_password_archive:         {splunk: 1, kusto: 1}
+  proc_creation_win_renamed_psexec:               {splunk: 1, kusto: 1}   # IT's real PsExec.exe is not matched
+  proc_creation_win_schtasks_create_user_path:    {splunk: 1, kusto: 1}
+  proc_creation_win_wevtutil_clear_log:           {splunk: 1, kusto: 1}
+  registry_set_win_run_key_user_path:             {splunk: 1, kusto: 1}   # OneDrive's Run key is filtered out
+  # The microsoft_xdr pipeline maps registry_set to all of DeviceRegistryEvents (no ActionType filter),
+  # so KQL also returns the attacker's RegistryKeyDeleted clean-up event. Exercise 09 discusses this.
+  registry_set_win_uac_bypass_ms_settings:        {splunk: 2, kusto: 3}
+  win_security_audit_log_cleared:                 {splunk: 1, kusto: 1}
+  win_security_member_added_privileged_group:     {splunk: 1, kusto: 1}
+  win_system_psexec_service_install:              {splunk: 2, kusto: 2}   # 1 attacker + 1 legit IT admin

@@ -1,0 +1,13 @@
+// Parser: Windows System-channel events (e.g. 7045 service installs) with EventData fields as columns.
+// Usage:  SystemEvents | where EventID == 7045 | project TimeGenerated, Computer, ServiceName, ImagePath, AccountName
+.create-or-alter function with (folder = "Parsers", docstring = "System channel events from the Event table, one column per EventData field")
+SystemEvents() {
+    Event
+    | where EventLog == "System"
+    | extend _x = parse_xml(EventData)
+    | mv-apply _d = _x.DataItem.EventData.Data on (
+        summarize _bag = make_bag(bag_pack(tostring(_d["@Name"]), tostring(_d["#text"])))
+      )
+    | evaluate bag_unpack(_bag)
+    | project-away _x, EventData
+}

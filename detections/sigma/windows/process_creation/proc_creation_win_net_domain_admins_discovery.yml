@@ -1,0 +1,17 @@
+title: Domain Admins Group Enumeration with net.exe
+id: aec719a6-a645-5869-8fdf-6d0a3cd27c3b
+status: test
+description: net group "Domain Admins" /domain - attacker reconnaissance for privileged accounts.
+tags: [attack.discovery, attack.t1069.002]
+logsource: {category: process_creation, product: windows}
+detection:
+  selection:
+    Image|endswith: ['\net.exe', '\net1.exe']
+    CommandLine|contains|all: ['group', 'domain admins']
+  condition: selection
+falsepositives: [Helpdesk scripts]
+level: medium
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

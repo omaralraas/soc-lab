@@ -1,0 +1,19 @@
+title: Suspicious LSASS Process Access
+id: ec269d26-d3ae-5e64-a27b-23afc6f71d4f
+status: test
+description: A process opened lsass.exe with rights that allow reading its memory.
+tags: [attack.credential-access, attack.t1003.001]
+logsource: {category: process_access, product: windows}
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess: ['0x1FFFFF', '0x1F3FFF', '0x1010', '0x1410', '0x143A', '0x1438']
+  filter_main_system:
+    SourceImage|endswith: ['\MsMpEng.exe', '\wininit.exe', '\csrss.exe', '\svchost.exe']
+  condition: selection and not 1 of filter_main_*
+falsepositives: [EDR / AV products (add their paths)]
+level: high
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/

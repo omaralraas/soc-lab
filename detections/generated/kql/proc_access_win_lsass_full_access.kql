@@ -1,0 +1,5 @@
+// Sigma: Suspicious LSASS Process Access  (proc_access_win_lsass_full_access.yml, id ec269d26-d3ae-5e64-a27b-23afc6f71d4f)
+// ATT&CK: T1003.001  level: high
+Sysmon
+| where EventID == 10
+| where (TargetImage endswith "\\lsass.exe" and (GrantedAccess in~ ("0x1FFFFF", "0x1F3FFF", "0x1010", "0x1410", "0x143A", "0x1438"))) and (not((SourceImage endswith "\\MsMpEng.exe" or SourceImage endswith "\\wininit.exe" or SourceImage endswith "\\csrss.exe" or SourceImage endswith "\\svchost.exe")))

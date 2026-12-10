@@ -1,0 +1,19 @@
+title: Scheduled Task Created Pointing to a User-Writable Path
+id: e42256d8-eca9-527d-9595-ee064ef0a0e3
+status: test
+description: schtasks.exe /create with an action in AppData, Users\Public or Temp.
+tags: [attack.persistence, attack.t1053.005, attack.execution]
+logsource: {category: process_creation, product: windows}
+detection:
+  selection:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  selection_path:
+    CommandLine|contains: ['\AppData\', '\Users\Public\', '\Temp\', '\PerfLogs\']
+  condition: all of selection*
+falsepositives: [Per-user installers (Teams, Zoom) - review the task name and binary signer]
+level: high
+author: SOC Lab
+date: 2026-12-10
+references:
+  - https://attack.mitre.org/
