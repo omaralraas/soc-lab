@@ -1,0 +1,34 @@
+id: 4c5d6e7f-8091-4a2b-9c3d-5e6f7a8b9c0d
+name: Macro-enabled attachment delivered to several users and opened
+description: |
+  The same .xlsm/.docm attachment (by SHA256) reached 3+ mailboxes and was opened in Office on at
+  least one device. Scope the campaign: who received it, who opened it, what ran afterwards.
+severity: High
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: [EmailAttachmentInfo, DeviceProcessEvents]
+queryFrequency: 1h
+queryPeriod: 1d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: [InitialAccess, Execution]
+relevantTechniques: [T1566.001, T1204.002]
+query: |
+  let attachments = EmailAttachmentInfo
+      | where FileType in~ ("xlsm", "docm", "pptm")
+      | summarize Recipients = dcount(RecipientEmailAddress), Sender = any(SenderFromAddress) by FileName, SHA256
+      | where Recipients >= 3;
+  DeviceProcessEvents
+  | where FileName in~ ("EXCEL.EXE", "WINWORD.EXE", "POWERPNT.EXE")
+  | extend FileName_ = extract(@"([^\\""]+\.(xlsm|docm|pptm))", 1, ProcessCommandLine)
+  | join kind=inner attachments on $left.FileName_ == $right.FileName
+  | project Timestamp, DeviceName, AccountName, FileName = FileName_, SHA256, Sender, Recipients
+entityMappings:
+  - entityType: Host
+    fieldMappings: [{identifier: HostName, columnName: DeviceName}]
+  - entityType: Account
+    fieldMappings: [{identifier: Name, columnName: AccountName}]
+  - entityType: FileHash
+    fieldMappings: [{identifier: Value, columnName: SHA256}]
+version: 1.0.0
+kind: Scheduled

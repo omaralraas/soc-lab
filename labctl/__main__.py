@@ -156,6 +156,15 @@ def cmd_sentinel(a):
     sentinel.run_rules(post_to_soar=not a.no_soar)
 
 
+def cmd_alerts(a):
+    if a.source == "splunk":
+        from .alerts import dispatch_splunk_alerts
+        dispatch_splunk_alerts()
+    else:
+        from . import sentinel
+        sentinel.run_rules(post_to_soar=True)
+
+
 def cmd_attack(a):
     from . import attack
     attack.write_layer()
@@ -250,6 +259,9 @@ def main(argv=None):
     s = sub.add_parser("sentinel", help="run the Sentinel analytics rules (KQL) and raise incidents")
     s.add_argument("--no-soar", action="store_true", help="don't forward incidents to the SOAR")
     s.set_defaults(func=cmd_sentinel)
+    s = sub.add_parser("alerts", help="fire the SIEM alerts into the SOAR: splunk | sentinel")
+    s.add_argument("source", choices=["splunk", "sentinel"])
+    s.set_defaults(func=cmd_alerts)
     s = sub.add_parser("attack", help="build a MITRE ATT&CK Navigator layer from the lab detections")
     s.set_defaults(func=cmd_attack)
     s = sub.add_parser("wazuh", help="Wazuh: replay logs, test rules, run the live SSH attack")

@@ -1,0 +1,35 @@
+id: 5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f
+name: SSH brute force followed by a successful login (Linux Syslog)
+description: |
+  Many failed SSH passwords from one source, then a successful login from the same source.
+severity: High
+requiredDataConnectors:
+  - connectorId: SyslogAma
+    dataTypes: [Syslog]
+queryFrequency: 1h
+queryPeriod: 1d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: [CredentialAccess, InitialAccess]
+relevantTechniques: [T1110.001, T1078.003]
+query: |
+  let failures = Syslog
+      | where ProcessName == "sshd" and SyslogMessage startswith "Failed password"
+      | extend SrcIp = extract(@"from (\d+\.\d+\.\d+\.\d+)", 1, SyslogMessage)
+      | summarize Failures = count(), FirstFailure = min(TimeGenerated) by SrcIp, Computer
+      | where Failures >= 20;
+  Syslog
+  | where ProcessName == "sshd" and SyslogMessage startswith "Accepted"
+  | extend SrcIp = extract(@"from (\d+\.\d+\.\d+\.\d+)", 1, SyslogMessage), User = extract(@"for (\S+) from", 1, SyslogMessage)
+  | join kind=inner failures on SrcIp, Computer
+  | where TimeGenerated > FirstFailure
+  | project TimeGenerated, Computer, SrcIp, User, Failures, FirstFailure
+entityMappings:
+  - entityType: Host
+    fieldMappings: [{identifier: HostName, columnName: Computer}]
+  - entityType: IP
+    fieldMappings: [{identifier: Address, columnName: SrcIp}]
+  - entityType: Account
+    fieldMappings: [{identifier: Name, columnName: User}]
+version: 1.0.0
+kind: Scheduled

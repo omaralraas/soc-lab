@@ -1,0 +1,31 @@
+id: 7b1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+name: Successful legacy-auth sign-in from a password-spray source
+description: |
+  An account signed in successfully, without MFA, from an IP that sprayed passwords against many
+  accounts. Legacy protocols (SMTP AUTH, IMAP, POP, ActiveSync basic auth) bypass MFA.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes: [SigninLogs]
+queryFrequency: 1h
+queryPeriod: 1d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: [CredentialAccess, InitialAccess]
+relevantTechniques: [T1110.003, T1078.004]
+query: |
+  let sprayers = SigninLogs
+      | where ResultType == "50126"
+      | summarize Accounts = dcount(UserPrincipalName) by IPAddress
+      | where Accounts >= 10;
+  SigninLogs
+  | where ResultType == "0"
+  | join kind=inner sprayers on IPAddress
+  | project TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName, ClientAppUsed, AuthenticationRequirement, UserAgent
+entityMappings:
+  - entityType: Account
+    fieldMappings: [{identifier: FullName, columnName: UserPrincipalName}]
+  - entityType: IP
+    fieldMappings: [{identifier: Address, columnName: IPAddress}]
+version: 1.0.0
+kind: Scheduled

@@ -1,0 +1,33 @@
+id: 9c8b7a6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d
+name: Possible beaconing - regular connections to a rare external host
+description: |
+  A process made many connections to the same external host with a very regular interval
+  (low standard deviation relative to the mean). Teams/Outlook can look like this too - check
+  the process and destination.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: [DeviceNetworkEvents]
+queryFrequency: 1h
+queryPeriod: 1d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: [CommandAndControl]
+relevantTechniques: [T1071.001]
+query: |
+  DeviceNetworkEvents
+  | where RemoteIPType == "Public"
+  | sort by DeviceName asc, RemoteIP asc, InitiatingProcessFileName asc, Timestamp asc
+  | extend Delta = iff(prev(DeviceName) == DeviceName and prev(RemoteIP) == RemoteIP and prev(InitiatingProcessFileName) == InitiatingProcessFileName,
+                       datetime_diff('second', Timestamp, prev(Timestamp)), long(null))
+  | summarize Connections = count(), MeanInterval = avg(Delta), StdevInterval = stdev(Delta)
+      by DeviceName, RemoteIP, RemoteUrl, InitiatingProcessFileName
+  | where Connections >= 100 and MeanInterval between (10 .. 3600) and StdevInterval < 0.2 * MeanInterval
+  | extend Prevalence = toscalar(DeviceNetworkEvents | where RemoteIPType == "Public" | summarize dcount(DeviceName))
+entityMappings:
+  - entityType: Host
+    fieldMappings: [{identifier: HostName, columnName: DeviceName}]
+  - entityType: IP
+    fieldMappings: [{identifier: Address, columnName: RemoteIP}]
+version: 1.0.0
+kind: Scheduled

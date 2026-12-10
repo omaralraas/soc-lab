@@ -1,0 +1,25 @@
+id: 8e9f0a1b-2c3d-4e5f-9a6b-7c8d9e0f1a2b
+name: Suricata high-severity network alerts (lab rules)
+description: |
+  Custom lab Suricata signatures (SID 9000000+) with severity 1, grouped by signature and hosts.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: CustomLogsAma
+    dataTypes: [Suricata_CL]
+queryFrequency: 1h
+queryPeriod: 1d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: [CommandAndControl, Exfiltration]
+relevantTechniques: [T1071.001, T1048.003]
+query: |
+  Suricata_CL
+  | where event_type == "alert" and alert_signature_id >= 9000000 and alert_severity == 1
+  | summarize Alerts = count(), FirstSeen = min(TimeGenerated) by alert_signature, src_ip, dest_ip
+entityMappings:
+  - entityType: IP
+    fieldMappings: [{identifier: Address, columnName: src_ip}]
+  - entityType: IP
+    fieldMappings: [{identifier: Address, columnName: dest_ip}]
+version: 1.0.0
+kind: Scheduled

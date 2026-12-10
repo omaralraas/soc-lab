@@ -1,0 +1,31 @@
+id: 1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b
+name: Connection to a threat-intelligence domain (QuillBeacon C2)
+description: |
+  A device connected to a domain listed in ThreatIntelligenceIndicator.
+severity: High
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: [DeviceNetworkEvents]
+  - connectorId: ThreatIntelligence
+    dataTypes: [ThreatIntelligenceIndicator]
+queryFrequency: 1h
+queryPeriod: 14d
+triggerOperator: gt
+triggerThreshold: 0
+tactics: [CommandAndControl]
+relevantTechniques: [T1071.001]
+query: |
+  ThreatIntelligenceIndicator
+  | where Active and isnotempty(DomainName)
+  | join kind=inner (DeviceNetworkEvents | where isnotempty(RemoteUrl)) on $left.DomainName == $right.RemoteUrl
+  | summarize Connections = count(), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+      by DeviceName, RemoteUrl, RemoteIP, InitiatingProcessFileName, ThreatType, ConfidenceScore
+entityMappings:
+  - entityType: Host
+    fieldMappings: [{identifier: HostName, columnName: DeviceName}]
+  - entityType: DNS
+    fieldMappings: [{identifier: DomainName, columnName: RemoteUrl}]
+  - entityType: IP
+    fieldMappings: [{identifier: Address, columnName: RemoteIP}]
+version: 1.0.0
+kind: Scheduled
