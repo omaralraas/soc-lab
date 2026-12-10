@@ -1,0 +1,8 @@
+// Emulates Microsoft Sentinel's built-in _GetWatchlist() function.
+// Usage:  _GetWatchlist('HighValueAssets')   or   _GetWatchlist('Identities')
+.create-or-alter function with (folder = "Sentinel", docstring = "Emulation of Sentinel _GetWatchlist(alias)")
+_GetWatchlist(alias: string) {
+    Watchlist
+    | where WatchlistAlias == alias
+    | evaluate bag_unpack(WatchlistItem)
+}

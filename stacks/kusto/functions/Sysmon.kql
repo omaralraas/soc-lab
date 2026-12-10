@@ -1,0 +1,14 @@
+// Parser: turns raw Sysmon records in the Sentinel `Event` table into columns.
+// Real Sentinel workspaces that collect Sysmon with the Azure Monitor Agent use the same idea.
+// Usage:  Sysmon | where EventID == 1 | project TimeGenerated, Computer, Image, CommandLine
+.create-or-alter function with (folder = "Parsers", docstring = "Sysmon events from the Event table, one column per EventData field")
+Sysmon() {
+    Event
+    | where Source == "Microsoft-Windows-Sysmon"
+    | extend _x = parse_xml(EventData)
+    | mv-apply _d = _x.DataItem.EventData.Data on (
+        summarize _bag = make_bag(bag_pack(tostring(_d["@Name"]), tostring(_d["#text"])))
+      )
+    | evaluate bag_unpack(_bag)
+    | project-away _x, EventData, RenderedDescription
+}

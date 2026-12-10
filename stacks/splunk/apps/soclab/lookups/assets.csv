@@ -1,0 +1,10 @@
+ip,host,fqdn,os,role,owner,criticality
+10.10.10.10,DC01,DC01.meridian.local,windows,Domain Controller / DNS,,critical
+10.10.10.20,SRV-FILE-01,SRV-FILE-01.meridian.local,windows,File Server (Finance share),,high
+10.10.20.57,WS-FIN-07,WS-FIN-07.meridian.local,windows,Workstation,j.harlow,medium
+10.10.20.52,WS-FIN-02,WS-FIN-02.meridian.local,windows,Workstation,p.nakamura,medium
+10.10.20.54,WS-FIN-04,WS-FIN-04.meridian.local,windows,Workstation,d.whitfield,medium
+10.10.20.33,WS-HR-03,WS-HR-03.meridian.local,windows,Workstation,a.okafor,medium
+10.10.20.71,WS-SALES-11,WS-SALES-11.meridian.local,windows,Workstation,t.brennan,medium
+10.10.20.11,WS-IT-01,WS-IT-01.meridian.local,windows,Admin Workstation,m.reyes,high
+10.10.30.5,WEB-01,web-01,linux,"Public web server (Ubuntu 22.04, nginx)",,high

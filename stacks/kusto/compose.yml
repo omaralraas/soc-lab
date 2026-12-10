@@ -1,0 +1,20 @@
+# Azure Data Explorer (Kusto) emulator: the same KQL engine behind Microsoft Sentinel and
+# Defender XDR advanced hunting. `lab load kusto` creates database SOCLab with Sentinel /
+# Defender table names (SecurityEvent, SigninLogs, DeviceProcessEvents, ...).
+# Query it from the lab console (http://localhost:5000/kql), Kusto.Explorer, or VS Code.
+name: soclab-kusto
+services:
+  kusto:
+    image: mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest
+    container_name: soclab-kusto
+    environment:
+      ACCEPT_EULA: "Y"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../../data/out/kusto:/ingest:ro
+      - kusto-data:/kustodata
+    mem_limit: 4g
+    restart: unless-stopped
+volumes:
+  kusto-data:

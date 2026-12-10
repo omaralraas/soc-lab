@@ -1,0 +1,13 @@
+user,upn,display_name,department,title,privileged
+j.harlow,j.harlow@meridianfreight.com,Jamie Harlow,Finance,Accounts Payable Specialist,false
+p.nakamura,p.nakamura@meridianfreight.com,Priya Nakamura,Finance,Financial Analyst,false
+d.whitfield,d.whitfield@meridianfreight.com,Dana Whitfield,Finance,Finance Manager,false
+s.ibrahim,s.ibrahim@meridianfreight.com,Samir Ibrahim,Finance,Payroll Officer,false
+l.moreau,l.moreau@meridianfreight.com,Lea Moreau,Finance,Controller,false
+a.okafor,a.okafor@meridianfreight.com,Ada Okafor,HR,HR Business Partner,false
+t.brennan,t.brennan@meridianfreight.com,Tom Brennan,Sales,Account Executive,false
+m.reyes,m.reyes@meridianfreight.com,Marco Reyes,IT,Systems Administrator,true
+k.osei,k.osei@meridianfreight.com,Kofi Osei,IT,Helpdesk Technician,false
+r.lindqvist,r.lindqvist@meridianfreight.com,Rita Lindqvist,Operations,Logistics Coordinator,false
+h.chen,h.chen@meridianfreight.com,Hao Chen,Operations,Dispatch Lead,false
+e.novak,e.novak@meridianfreight.com,Eva Novak,Legal,Counsel,false

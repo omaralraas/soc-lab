@@ -1,0 +1,28 @@
+# Splunk Enterprise (60-day trial, then convert to Splunk Free -- see docs/stacks/splunk.md)
+# Web UI:  http://localhost:8000   user: admin   password: SocLab!2026  (override with SPLUNK_PASSWORD)
+name: soclab-splunk
+services:
+  splunk:
+    image: splunk/splunk:10.6.2
+    container_name: soclab-splunk
+    hostname: splunk
+    environment:
+      SPLUNK_START_ARGS: --accept-license
+      SPLUNK_GENERAL_TERMS: --accept-sgt-current-at-splunk-com
+      SPLUNK_PASSWORD: ${SPLUNK_PASSWORD:-SocLab!2026}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:8000:8000"   # web
+      - "127.0.0.1:8089:8089"   # REST API (used by lab tools, SOAR and the AI assistant)
+      - "127.0.0.1:8088:8088"   # HTTP Event Collector
+    volumes:
+      - ./apps/soclab:/opt/splunk/etc/apps/soclab
+      - splunk-var:/opt/splunk/var
+      - splunk-etc:/opt/splunk/etc
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets Splunk alert webhooks reach the SOAR on your PC
+    mem_limit: 4g
+    restart: unless-stopped
+volumes:
+  splunk-var:
+  splunk-etc:
