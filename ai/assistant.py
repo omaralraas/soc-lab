@@ -99,7 +99,7 @@ def _close(name: str, candidates: list[str]) -> list[str]:
 
 def repair_hint(lang: str, query: str, question: str, error: str | None) -> str:
     """Deterministic help for small models: map unknown names to the closest real ones."""
-    from .schema import _pick, _spl_fields, KQL_HINTS, SPL_HINTS, kusto_schema
+    from .schema import KQL_HINTS, SPL_HINTS, _pick, _spl_fields, kusto_schema
     tips = []
     if lang == "kql":
         if re.search(r'(=~|==|!=|!~|in~?\s*\()\s*"[^"]*\*', query):

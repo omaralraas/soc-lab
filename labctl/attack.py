@@ -44,12 +44,11 @@ def detections() -> dict[str, list[str]]:
         for t in re.findall(r"T\d{4}(?:\.\d{3})?", m.group(1) if m else ""):
             cov[t].append(f"YARA: {name}")
     wz = (DETECTIONS / "wazuh" / "local_rules.xml").read_text()
-    for rule in re.findall(r"<rule id=\"(\d+)\".*?</rule>", wz, re.S):
-        pass
     for m in re.finditer(r'<rule id="(\d+)"[^>]*>(.*?)</rule>', wz, re.S):
         desc = re.search(r"<description>(.*?)</description>", m.group(2))
+        text = re.sub(r"\$\([^)]*\)", "…", desc.group(1)) if desc else ""  # hide $(field) placeholders
         for t in re.findall(r"<id>(T[\d.]+)</id>", m.group(2)):
-            cov[t].append(f"Wazuh {m.group(1)}: {re.sub(r'\$\([^)]*\)', '…', desc.group(1)) if desc else ''}")
+            cov[t].append(f"Wazuh {m.group(1)}: {text}")
     import yaml
     for p in (DETECTIONS / "sentinel").glob("*.yaml"):
         r = yaml.safe_load(p.read_text())

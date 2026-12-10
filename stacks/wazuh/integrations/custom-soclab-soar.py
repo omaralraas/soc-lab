@@ -4,6 +4,7 @@ import json
 import sys
 import urllib.request
 
+
 def main():
     alert_file, hook_url = sys.argv[1], sys.argv[3]
     with open(alert_file, encoding="utf-8") as f:

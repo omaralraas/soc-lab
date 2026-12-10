@@ -5,7 +5,7 @@ workspace (Defender XDR tables streamed to Sentinel carry both Timestamp and Tim
 """
 from __future__ import annotations
 
-S, I, L, D, B, R, DYN = "string", "int", "long", "datetime", "bool", "real", "dynamic"
+S, I, L, D, B, R, DYN = "string", "int", "long", "datetime", "bool", "real", "dynamic"  # noqa: E741
 
 _INIT = [("InitiatingProcessAccountDomain", S), ("InitiatingProcessAccountName", S),
          ("InitiatingProcessFileName", S), ("InitiatingProcessFolderPath", S),

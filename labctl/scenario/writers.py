@@ -514,12 +514,12 @@ def write_wazuh(g: Gen, out: Path) -> dict:
         rec = sysmon_record(ev)
         if rec:
             win.append((ev, rec))
-    for ch, rec, ev in winlog_records(g):
+    for _ch, rec, ev in winlog_records(g):
         if rec["EventID"] != 4688:
             win.append((ev, rec))
     win.sort(key=lambda x: x[0]["ts"])
     with open(out / "windows-eventchannel.json", "w", encoding="utf-8", newline="\n") as f:
-        for ev, rec in win:
+        for _ev, rec in win:
             system = {"providerName": rec["Provider"], "eventID": str(rec["EventID"]), "channel": rec["Channel"],
                       "computer": rec["Computer"], "systemTime": rec["TimeCreated"], "severityValue": "INFORMATION"}
             data = {_camel(k): str(v) for k, v in rec.items()

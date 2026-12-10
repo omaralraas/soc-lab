@@ -109,7 +109,7 @@ class Kusto:
             return []
         t = tables[0]
         cols = [c["ColumnName"] for c in t["Columns"]]
-        return [dict(zip(cols, row)) for row in t["Rows"]]
+        return [dict(zip(cols, row, strict=True)) for row in t["Rows"]]
 
     def query(self, kql: str, db: str | None = None, timeout: int = 300) -> list[dict]:
         return self._post("query", kql, db, timeout)

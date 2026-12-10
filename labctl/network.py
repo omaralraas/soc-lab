@@ -13,7 +13,6 @@ import json
 import shutil
 import subprocess
 from datetime import datetime, timezone
-from pathlib import Path
 
 from . import DETECTIONS, OUT, ROOT, STACKS
 from .scenario.tables import SCHEMAS

@@ -33,7 +33,7 @@ def threat_intel() -> list[dict]:
          "PartnerCERT", "Loader used by a ransomware affiliate"),
         ("203.0.113.250", "ip", "Scanner", 30, "AbuseFeed", "Internet-wide scanner"),
     ]
-    return [dict(zip(("indicator", "type", "threat", "confidence", "source", "description"), r)) for r in rows]
+    return [dict(zip(("indicator", "type", "threat", "confidence", "source", "description"), r, strict=True)) for r in rows]
 
 
 def assets() -> list[dict]:

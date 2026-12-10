@@ -1,0 +1,30 @@
+# Wazuh rule tests through the manager's logtest API (heavy: run on demand or weekly).
+name: Wazuh rules
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays 03:17 UTC
+  push:
+    paths: ["detections/wazuh/**", "stacks/wazuh/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  wazuh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: OpenSearch needs a larger mmap count
+        run: sudo sysctl -w vm.max_map_count=262144
+      - run: python -m labctl generate
+      - run: python -m labctl up wazuh
+      - run: python -c "from labctl.wazuh import wait_ready; wait_ready()"
+      - run: pytest -m wazuh

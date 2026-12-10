@@ -19,6 +19,7 @@ from datetime import timedelta
 from .. import samples
 from .builder import Gen, fake_hashes, real_hashes
 from .model import (
+    CLOUD_ONLY,
     COMPANY,
     EMAIL_DOMAIN,
     HOST_BY_NAME,
@@ -28,7 +29,6 @@ from .model import (
     USER_BY_SAM,
     USERS,
     WORKSTATIONS,
-    CLOUD_ONLY,
 )
 
 I = INFRA  # noqa: E741

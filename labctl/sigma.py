@@ -75,7 +75,7 @@ def _target(rule) -> tuple:
     ls = rule.logsource
     key = (ls.product, ls.category, ls.service)
     for k, v in TARGETS.items():
-        if all(a is None or a == b for a, b in zip(k, key)) and (k[1] == key[1] or k[2] == key[2]):
+        if all(a is None or a == b for a, b in zip(k, key, strict=True)) and (k[1] == key[1] or k[2] == key[2]):
             return v
     return (None, None, None, None)
 

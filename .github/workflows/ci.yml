@@ -1,0 +1,92 @@
+# Detection-as-code CI: every push and pull request.
+# Fast jobs run everywhere; the SIEM engine jobs start the real engines in Docker and check that
+# every detection still returns the expected number of hits on the scenario (tests/expectations.yml).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-unit:
+    name: Lint, Sigma, YARA, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Ruff (Python lint)
+        run: ruff check .
+      - name: Sigma lint
+        run: sigma check detections/sigma
+      - name: Generated SPL/KQL and Splunk alerts are up to date with the Sigma rules
+        run: |
+          python -m labctl sigma convert
+          git diff --exit-code -- detections/generated stacks/splunk/apps/soclab/default/savedsearches.conf \
+            || (echo "::error::Run 'lab sigma convert' and commit the result" && exit 1)
+      - name: YARA rules match every malicious sample and no benign one
+        run: python -m labctl yara
+      - name: Unit tests
+        run: pytest -m "not splunk and not kusto and not network and not wazuh and not ai and not rita"
+
+  network-sensors:
+    name: Zeek + Suricata on the lab pcap
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: docker pull -q zeek/zeek:8.0 && docker pull -q jasonish/suricata:8.0.8
+      - run: pytest -m network
+
+  kql-engine:
+    name: KQL detections on the Kusto engine (Sentinel / Defender tables)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m labctl generate
+      - run: docker compose -f stacks/kusto/compose.yml up -d
+      - run: python -m labctl load kusto
+      - run: pytest -m kusto
+      - name: Sentinel analytics rules all run
+        run: python -m labctl sentinel --no-soar
+
+  splunk-engine:
+    name: SPL detections on Splunk
+    # Splunk is a 7 GB image and takes minutes to start: run on main and on demand
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m labctl generate
+      - run: docker compose -f stacks/splunk/compose.yml up -d
+      - run: python -m labctl load splunk
+      - run: pytest -m splunk

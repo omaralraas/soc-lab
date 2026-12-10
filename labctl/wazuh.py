@@ -9,9 +9,9 @@ from pathlib import Path
 import requests
 import urllib3
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 from . import DETECTIONS, OUT, STACKS
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 WZ = STACKS / "wazuh"
 CERTS = WZ / "config" / "wazuh_indexer_ssl_certs"
@@ -108,7 +108,7 @@ def logtest_file(path: str | None) -> None:
     p = Path(path) if path else OUT / "wazuh" / "auth.log"
     fmt = "json" if p.suffix == ".json" else ("apache" if "nginx" in p.name else "syslog")
     lines = p.read_text(encoding="utf-8").splitlines()[:200]
-    for line, res in zip(lines, logtest(lines, location=f"/var/log/lab/{p.name}", log_format=fmt)):
+    for line, res in zip(lines, logtest(lines, location=f"/var/log/lab/{p.name}", log_format=fmt), strict=True):
         rule = res.get("rule", {})
         if rule.get("level", 0) >= 5:
             print(f"[{rule.get('level'):>2}] {rule.get('id'):>6} {rule.get('description')}\n      {line[:150]}")
