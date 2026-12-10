@@ -1,0 +1,20 @@
+# Meridian Freight lab - custom Suricata rules (SIDs 9000001-9000099)
+# Each rule carries its MITRE ATT&CK technique in metadata. Tested by tests/test_network.py.
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"LAB QuillBeacon C2 check-in (POST /api/v2/telemetry, legacy MSIE UA)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/v2/telemetry"; startswith; http.user_agent; content:"MSIE 8.0"; classtype:trojan-activity; sid:9000001; rev:1; metadata:mitre_technique_id T1071.001, mitre_tactic_name Command_And_Control;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"LAB Script or binary fetched over HTTP without User-Agent"; flow:established,to_server; http.method; content:"GET"; http.uri; pcre:"/\.(ps1|exe|dll|hta|vbs)$/i"; http.header_names; content:!"User-Agent"; classtype:bad-unknown; sid:9000002; rev:1; metadata:mitre_technique_id T1105, mitre_tactic_name Command_And_Control;)
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"LAB Windows PE executable downloaded over HTTP"; flow:established,to_client; file.data; content:"MZ"; depth:2; content:"This program cannot be run in DOS mode"; distance:0; within:120; classtype:policy-violation; sid:9000003; rev:1; metadata:mitre_technique_id T1105, mitre_tactic_name Command_And_Control;)
+
+alert dns $HOME_NET any -> any any (msg:"LAB Possible DNS tunnel - long base32 label"; dns.query; pcre:"/^[a-z2-7]{40,}\./"; threshold:type limit, track by_src, count 1, seconds 600; classtype:bad-unknown; sid:9000004; rev:1; metadata:mitre_technique_id T1048.003, mitre_tactic_name Exfiltration;)
+
+alert udp $HOME_NET any -> ![10.10.10.10] 53 (msg:"LAB Internal host using a non-corporate DNS resolver"; flow:to_server; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; sid:9000005; rev:1; metadata:mitre_technique_id T1071.004, mitre_tactic_name Command_And_Control;)
+
+alert http any any -> $HOME_NET any (msg:"LAB Webshell command passed in c= parameter"; flow:established,to_server; http.uri; content:".php?c="; pcre:"/\.php\?c=(id|uname|cat|ls|wget|curl|whoami|ps|netstat|chmod|crontab)/"; classtype:web-application-attack; sid:9000006; rev:1; metadata:mitre_technique_id T1505.003, mitre_tactic_name Persistence;)
+
+alert http any any -> $HOME_NET any (msg:"LAB Web vulnerability scanner (Nikto user-agent)"; flow:established,to_server; http.user_agent; content:"Nikto"; threshold:type limit, track by_src, count 1, seconds 600; classtype:web-application-activity; sid:9000007; rev:1; metadata:mitre_technique_id T1595.002, mitre_tactic_name Reconnaissance;)
+
+alert tcp any any -> $HOME_NET 22 (msg:"LAB Possible SSH brute force (30+ connections in 60s)"; flow:to_server; flags:S; threshold:type threshold, track by_src, count 30, seconds 60; classtype:attempted-admin; sid:9000008; rev:1; metadata:mitre_technique_id T1110.001, mitre_tactic_name Credential_Access;)
+
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"LAB Large HTTP POST to the internet (>1 MB)"; flow:established,to_server; http.method; content:"POST"; stream_size:client,>,1000000; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; sid:9000009; rev:1; metadata:mitre_technique_id T1041, mitre_tactic_name Exfiltration;)

@@ -112,6 +112,8 @@ class PcapWriter:
                         self._tcp(t + rtt / 2, b, a, bp, ap, s_seq, c_seq, 0x10)
                     else:
                         self._tcp(t + rtt / 2, b, a, bp, ap, c_seq, s_seq, 0x10)
+                if i % 40 == 39 and not last:  # ~58 KB in flight: wait one RTT for the window to open
+                    t += rtt
             t += rtt / 2
         if f.close:
             t += 0.001
