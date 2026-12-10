@@ -19,7 +19,7 @@ def _blocks():
     out = []
     for p in sorted(SOLUTIONS.glob("*.md")):
         text = p.read_text(encoding="utf-8")
-        for i, m in enumerate(BLOCK.finditer(text)):
+        for m in BLOCK.finditer(text):
             lang, flags, body, expect = m.group(1), m.group(2), m.group(3).strip(), m.group(4)
             if "norun" in flags:
                 continue
