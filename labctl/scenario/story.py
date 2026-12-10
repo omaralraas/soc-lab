@@ -543,13 +543,13 @@ def inc_a_quillbeacon(g: Gen) -> None:
     # 10:11 disable Defender real-time protection
     t = g.T(10, 11, 40)
     g.spawn(t, ws.name, PS, f'"{PS}" -nop -w hidden -c "Set-MpPreference -DisableRealtimeMonitoring $true; Add-MpPreference -ExclusionPath C:\\Users\\Public"',
-            elev, mal=True, step="A10-defense-evasion", tech="T1562.001")
+            elev, mal=True, step="A10-defense-evasion", tech="T1685")
     g.win(t + timedelta(seconds=1), ws.name, "Microsoft-Windows-Windows Defender/Operational", 5001, True,
-          "A10-defense-evasion", "T1562.001", **{"Product Name": "Microsoft Defender Antivirus", "Product Version": "4.18.24090.11"})
+          "A10-defense-evasion", "T1685", **{"Product Name": "Microsoft Defender Antivirus", "Product Version": "4.18.24090.11"})
     g.win(t + timedelta(seconds=1.2), ws.name, "Microsoft-Windows-Windows Defender/Operational", 5007, True,
-          "A10-defense-evasion", "T1562.001", **{"Old Value": "", "New Value": r"HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths\C:\Users\Public = 0x0"})
+          "A10-defense-evasion", "T1685", **{"Old Value": "", "New Value": r"HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths\C:\Users\Public = 0x0"})
     g.alert(t + timedelta(seconds=5), ws.name, "Attempt to turn off Microsoft Defender Antivirus protection", "Medium",
-            "DefenseEvasion", ["T1562.001"], {"DeviceName": ws.fqdn, "AccountName": "j.harlow", "FileName": "powershell.exe"},
+            "DefenseEvasion", ["T1685"], {"DeviceName": ws.fqdn, "AccountName": "j.harlow", "FileName": "powershell.exe"},
             step="A10-defense-evasion")
 
     # 10:15 LSASS dump with comsvcs.dll
@@ -651,10 +651,10 @@ def inc_a_quillbeacon(g: Gen) -> None:
     # 11:55 clear the Security log on the file server
     t = g.T(11, 55, 40)
     g.spawn(t, fs.name, r"C:\Windows\System32\wevtutil.exe", "wevtutil  cl Security", shell, mal=True,
-            step="A17-log-clear", tech="T1070.001")
-    g.win(t + timedelta(seconds=0.4), fs.name, "Security", 1102, True, "A17-log-clear", "T1070.001",
+            step="A17-log-clear", tech="T1685.005")
+    g.win(t + timedelta(seconds=0.4), fs.name, "Security", 1102, True, "A17-log-clear", "T1685.005",
           SubjectUserName="SRV-FILE-01$", SubjectDomainName=NETBIOS, SubjectLogonId="0x3e7")
-    g.alert(t + timedelta(seconds=15), fs.name, "Event log was cleared", "Medium", "DefenseEvasion", ["T1070.001"],
+    g.alert(t + timedelta(seconds=15), fs.name, "Event log was cleared", "Medium", "DefenseEvasion", ["T1685.005"],
             {"DeviceName": fs.fqdn, "AccountName": "system", "FileName": "wevtutil.exe"}, step="A17-log-clear")
 
     # 13:15 backdoor account used against the DC
