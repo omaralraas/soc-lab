@@ -94,3 +94,17 @@ def test_suricata_rules_have_unique_lab_sids_and_attack_metadata():
         assert "mitre_technique_id" in line
         sids.append(sid)
     assert len(sids) == len(set(sids)) >= 8
+
+
+# ----------------------------------------------------------------------------- Wazuh XML
+def test_wazuh_rule_files_are_well_formed_xml():
+    """Wazuh refuses to start on malformed rules; catch that before it reaches the manager."""
+    import xml.etree.ElementTree as ET
+    for p in (DETECTIONS / "wazuh").glob("*.xml"):
+        ET.fromstring(f"<root>{p.read_text(encoding='utf-8')}</root>")  # raises on a stray tag
+
+
+def test_wazuh_rule_ids_are_unique_and_in_lab_range():
+    ids = re.findall(r'<rule id="(\d+)"', (DETECTIONS / "wazuh" / "local_rules.xml").read_text())
+    assert len(ids) == len(set(ids))
+    assert all(100000 <= int(i) < 120000 for i in ids)

@@ -114,10 +114,31 @@ def logtest_file(path: str | None) -> None:
             print(f"[{rule.get('level'):>2}] {rule.get('id'):>6} {rule.get('description')}\n      {line[:150]}")
 
 
+SYNC = [  # (mounted copy, live path) - the image only copies /wazuh-config-mount on the FIRST start
+    ("/wazuh-config-mount/etc/rules/local_rules.xml", "/var/ossec/etc/rules/local_rules.xml"),
+    ("/wazuh-config-mount/etc/decoders/local_decoder.xml", "/var/ossec/etc/decoders/local_decoder.xml"),
+    ("/wazuh-config-mount/etc/ossec.conf", "/var/ossec/etc/ossec.conf"),
+    ("/wazuh-config-mount/integrations/custom-soclab-soar", "/var/ossec/integrations/custom-soclab-soar"),
+    ("/wazuh-config-mount/integrations/custom-soclab-soar.py", "/var/ossec/integrations/custom-soclab-soar.py"),
+]
+
+
 def sync_rules() -> None:
-    """Reload after editing detections/wazuh/*.xml (the container copies them in at start)."""
-    subprocess.run(["docker", "restart", MANAGER], check=True)
-    print("Manager restarted with the current detections/wazuh rules.")
+    """Push edited detections/wazuh/*.xml, ossec.conf and the integration into the running manager.
+
+    `docker restart` is NOT enough: the image copies /wazuh-config-mount into /var/ossec only on the
+    first start of a fresh volume, so later edits would be silently ignored.
+    """
+    cmds = []
+    for src, dst in SYNC:
+        owner = "root:wazuh" if "integrations" in dst else "wazuh:wazuh"
+        mode = "750" if "integrations" in dst else "660"
+        cmds.append(f"cp {src} {dst} && chown {owner} {dst} && chmod {mode} {dst}")
+    script = " && ".join(cmds) + " && /var/ossec/bin/wazuh-analysisd -t && /var/ossec/bin/wazuh-control restart"
+    r = subprocess.run(["docker", "exec", MANAGER, "sh", "-c", script], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit("Rule sync failed (nothing restarted if the config test failed):\n" + (r.stderr or r.stdout)[-2000:])
+    print("Rules, decoders, ossec.conf and the SOAR integration synced; Wazuh manager restarted.")
 
 
 def alerts(query: dict, size: int = 100) -> list[dict]:

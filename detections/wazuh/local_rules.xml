@@ -149,6 +149,15 @@
 <!-- SSH: Wazuh's built-in rules already cover this scenario - 5760/5710 (failures), 5763/5712
      (brute force, triggers active response) and 40112 "Multiple authentication failures followed by a
      success". Exercise 08 asks you to find them with logtest before writing your own. -->
+
+<group name="soclab,syscheck,">
+  <!-- Live lab (lab wazuh attack): FIM sees a script land in the web upload folder -->
+  <rule id="100220" level="12">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">^/var/www/html/uploads/.+\.(php|phtml|phar|jsp|aspx)$</field>
+    <description>Webshell suspected: new script $(file) created in the web upload folder</description>
+    <mitre><id>T1505.003</id></mitre>
+    <group>web_attack,</group>
   </rule>
 </group>
 

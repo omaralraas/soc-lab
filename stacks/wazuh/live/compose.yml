@@ -1,0 +1,25 @@
+# Live Wazuh lab (`lab wazuh attack`): a real agent, a real brute force, real active response, real FIM.
+# Requires the Wazuh stack to be running (lab up wazuh). Joins its Docker network.
+name: soclab-wazuh-live
+services:
+  web01:
+    build: ./web01
+    image: soclab/web01:4.14.11
+    container_name: soclab-web01
+    hostname: web01
+    cap_add: [NET_ADMIN]     # active response firewall-drop needs iptables
+    networks: [wazuh]
+    mem_limit: 512m
+  attacker1:
+    build: ./attacker
+    image: soclab/attacker:1
+    networks: [wazuh]
+    profiles: [attack]
+  attacker2:
+    image: soclab/attacker:1
+    networks: [wazuh]
+    profiles: [attack]
+networks:
+  wazuh:
+    name: soclab-wazuh_default
+    external: true
