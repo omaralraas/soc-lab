@@ -1,0 +1,57 @@
+name: web-attack
+title: Web server attack - scanning, webshell, post-exploitation
+description: >
+  Detections on the public web server. Work out what the attacker's IP did across every log
+  source (web, SSH, IDS), block it, and isolate WEB-01 for forensics if a webshell was used.
+trigger:
+  title_any: [Webshell, Nikto, "Web Vulnerability Scanner", "web shell", "Inbound to Webserver"]
+  techniques_any: [T1505.003, T1595.002]
+priority: 55
+group_by: ip
+steps:
+  - {id: iocs, action: extract_iocs}
+  - {id: ti, action: enrich_ti}
+  - {id: asset, action: enrich_asset}
+  - id: web_activity
+    action: query_splunk
+    with:
+      name: everything this IP requested on the web server
+      spl: >
+        index=web clientip="{{ alert.ips | reject('internal') | first }}"
+        | stats count min(_time) AS first max(_time) AS last values(status) AS statuses dc(uri_path) AS paths by clientip useragent
+  - id: webshell_cmds
+    action: query_splunk
+    with:
+      name: commands sent to PHP files (webshell use)
+      spl: >
+        index=web clientip="{{ alert.ips | reject('internal') | first }}" uri_query="c=*" status=200
+        | table _time uri_path uri_query
+  - id: ssh_same_ip
+    action: query_splunk
+    with:
+      name: SSH activity from the same IP
+      spl: >
+        index=linux sourcetype=linux_secure src="{{ alert.ips | reject('internal') | first }}"
+        | stats count by action user
+  - id: score
+    action: score
+    with:
+      add:
+        "webshell commands executed": "{{ 35 if steps.webshell_cmds.count else 0 }}"
+        "same IP logged in over SSH": "{{ 20 if steps.ssh_same_ip.rows | selectattr('action', 'equalto', 'success') | list else 0 }}"
+  - id: block
+    action: block_ip
+    foreach: "alert.ips | reject('internal') | list"
+    with: {ip: "{{ item }}"}
+  - id: approve
+    action: require_approval
+    when: "steps.webshell_cmds.count"
+    with: {message: "Webshell used {{ steps.webshell_cmds.count }} time(s). Isolate WEB-01 and preserve /var/www/html/uploads for forensics?"}
+  - id: isolate
+    action: contain_host
+    when: "steps.webshell_cmds.count"
+    with: {host: "WEB-01"}
+  - id: notify
+    action: notify
+    with: {message: "Web case {{ case.id }}: {{ alert.ips | join(', ') }} - {{ steps.webshell_cmds.count }} webshell command(s), blocked at the firewall."}
+  - {id: ai, action: ai_summary, on_error: continue}

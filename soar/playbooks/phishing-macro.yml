@@ -1,0 +1,62 @@
+name: phishing-macro
+title: Malicious Office document - scope the phishing campaign
+description: >
+  An Office app spawned a shell. Find the document that was opened, the email that delivered it,
+  every recipient, and who else opened it. Purge the email and isolate hosts that executed it.
+trigger:
+  title_any: ["Office Application Spawning", "phish", "Malicious attachment", "macro"]
+  techniques_any: [T1566.001, T1204.002]
+priority: 55
+group_by: host
+steps:
+  - {id: iocs, action: extract_iocs}
+  - {id: asset, action: enrich_asset}
+  - id: document
+    action: query_kql
+    with:
+      name: Office document opened on the host
+      kql: |
+        DeviceProcessEvents
+        | where DeviceName startswith tolower("{{ alert.hosts[0] }}") and FileName =~ "EXCEL.EXE" and ProcessCommandLine has ".xlsm"
+        | extend Attachment = extract(@"([^\\""]+\.xlsm)", 1, ProcessCommandLine)
+        | project Timestamp, AccountName, Attachment
+  - id: email
+    action: query_kql
+    when: "steps.document.count"
+    with:
+      name: email(s) that delivered it, and all recipients
+      kql: |
+        EmailAttachmentInfo
+        | where FileName == "{{ steps.document.rows[0].Attachment }}"
+        | join kind=inner (EmailEvents | project NetworkMessageId, RecipientEmailAddress, Subject, SenderIPv4, DeliveryLocation) on NetworkMessageId, RecipientEmailAddress
+        | project Timestamp, SenderFromAddress, SenderIPv4, Subject, RecipientEmailAddress, DeliveryLocation, SHA256
+  - id: openers
+    action: query_kql
+    when: "steps.document.count"
+    with:
+      name: every host where the document was opened
+      kql: |
+        DeviceProcessEvents
+        | where FileName =~ "EXCEL.EXE" and ProcessCommandLine has "{{ steps.document.rows[0].Attachment }}"
+        | summarize FirstOpened = min(Timestamp) by DeviceName, AccountName
+  - id: score
+    action: score
+    with:
+      add:
+        "macro executed a shell": 30
+        "campaign hit several mailboxes": "{{ 10 if steps.email and steps.email.count > 1 else 0 }}"
+  - id: purge
+    action: purge_email
+    when: "steps.email and steps.email.count"
+    with: {sha256: "{{ steps.email.rows[0].SHA256 }}", sender: "{{ steps.email.rows[0].SenderFromAddress }}"}
+  - id: approve
+    action: require_approval
+    with: {message: "Isolate the host(s) that opened the document: {{ steps.openers.rows | map(attribute='DeviceName') | join(', ') }}?"}
+  - id: isolate
+    action: contain_host
+    foreach: "steps.openers.rows | map(attribute='DeviceName') | list"
+    with: {host: "{{ item }}"}
+  - id: notify
+    action: notify
+    with: {message: "Phishing case {{ case.id }}: {{ steps.email.count if steps.email else 0 }} recipient(s), opened on {{ steps.openers.count if steps.openers else 0 }} host(s). Emails purged."}
+  - {id: ai, action: ai_summary, on_error: continue}

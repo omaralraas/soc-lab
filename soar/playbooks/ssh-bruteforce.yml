@@ -1,0 +1,53 @@
+name: ssh-bruteforce
+title: SSH brute force - did it succeed?
+description: >
+  Brute force against a Linux server. The key question is whether any login from the attacking IP
+  succeeded, and what happened next (webshell?). Block the IP; disable compromised accounts after approval.
+trigger:
+  title_any: ["SSH Brute", "brute force", "sshd: Attempt to login", "Multiple authentication failures", "authentication failures"]
+  techniques_any: [T1110.001]
+priority: 60
+group_by: ip
+steps:
+  - {id: iocs, action: extract_iocs}
+  - {id: ti, action: enrich_ti}
+  - {id: asset, action: enrich_asset}
+  - id: success
+    action: query_splunk
+    with:
+      name: successful logins from the attacking IP
+      spl: >
+        index=linux sourcetype=linux_secure "Accepted" src="{{ alert.ips | reject('internal') | first }}"
+        | stats count earliest(_time) AS first_success by src user
+  - id: web_after
+    action: query_splunk
+    with:
+      name: web requests from the same IP to PHP pages (post-exploitation?)
+      spl: >
+        index=web clientip="{{ alert.ips | reject('internal') | first }}" uri_path="*.php" status=200
+        | stats count values(uri_query) AS commands by uri_path
+  - id: score
+    action: score
+    with:
+      add:
+        "login succeeded after brute force": "{{ 30 if steps.success.count else 0 }}"
+        "webshell use from the same IP": "{{ 25 if steps.web_after.count else 0 }}"
+  - id: block
+    action: block_ip
+    foreach: "alert.ips | reject('internal') | list"
+    with: {ip: "{{ item }}"}
+  - id: approve
+    action: require_approval
+    when: "steps.success.count"
+    with: {message: "Disable compromised account(s) {{ steps.success.rows | map(attribute='user') | join(', ') }} and isolate WEB-01 for forensics?"}
+  - id: disable
+    action: disable_user
+    when: "steps.success.count"
+    foreach: "steps.success.rows | map(attribute='user') | list"
+    with: {user: "{{ item }}"}
+  - id: isolate
+    action: contain_host
+    when: "steps.success.count"
+    with: {host: "WEB-01"}
+  - {id: notify, action: notify, with: {message: "SSH case {{ case.id }}: {{ 'COMPROMISED - ' ~ (steps.success.rows | map(attribute='user') | join(', ')) if steps.success.count else 'no successful login' }}"}}
+  - {id: ai, action: ai_summary, on_error: continue}

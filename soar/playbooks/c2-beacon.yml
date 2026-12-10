@@ -1,0 +1,48 @@
+name: c2-beacon
+title: Command-and-control traffic - scope, block, contain
+description: >
+  Network or threat-intel detection of C2. Find every internal host talking to the destination
+  (Zeek), block the infrastructure, and isolate the infected hosts after approval.
+trigger:
+  title_any: [QuillBeacon, Beacon, "C2", "Command and Control", "threat intel", "DNS tunnel", "Long Base32"]
+  techniques_any: [T1071.001, T1071.004, T1048.003]
+priority: 60
+group_by: ip
+steps:
+  - {id: iocs, action: extract_iocs}
+  - {id: ti, action: enrich_ti}
+  - id: scope
+    action: query_splunk
+    on_error: continue
+    with:
+      name: internal hosts talking to the suspicious destination(s) (Zeek conn.log)
+      spl: >
+        index=zeek sourcetype="zeek:conn"
+        ({% for ip in alert.ips if not ip.startswith('10.') %}id.resp_h="{{ ip }}" {% if not loop.last %}OR {% endif %}{% else %}id.resp_h="0.0.0.0"{% endfor %})
+        | rename id.orig_h AS src
+        | stats count sum(orig_bytes) AS bytes_out earliest(_time) AS first latest(_time) AS last by src
+        | lookup soclab_assets ip AS src OUTPUT host
+  - id: score
+    action: score
+    with:
+      add:
+        "repeated connections (beaconing)": "{{ 20 if steps.scope and steps.scope.rows and (steps.scope.rows[0]['count'] | int) > 100 else 0 }}"
+  - id: block_ips
+    action: block_ip
+    foreach: "alert.ips | reject('internal') | list"
+    with: {ip: "{{ item }}"}
+  - id: block_domains
+    action: block_domain
+    foreach: "alert.domains"
+    with: {domain: "{{ item }}"}
+  - id: approve
+    action: require_approval
+    when: "steps.scope and steps.scope.count"
+    with: {message: "Isolate {{ steps.scope.rows | map(attribute='host') | join(', ') }}?"}
+  - id: isolate
+    action: contain_host
+    when: "steps.scope and steps.scope.count"
+    foreach: "steps.scope.rows | map(attribute='host') | list"
+    with: {host: "{{ item }}"}
+  - {id: notify, action: notify, with: {message: "C2 case {{ case.id }}: blocked {{ alert.ips | join(', ') }}"}}
+  - {id: ai, action: ai_summary, on_error: continue}

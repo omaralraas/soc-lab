@@ -1,0 +1,61 @@
+name: endpoint-compromise
+title: Endpoint compromise - triage, scope and isolate
+description: >
+  Windows endpoint detections (credential dumping, UAC bypass, persistence, Defender tampering,
+  lateral movement). Enrich, pull the process tree from Defender XDR data, check the host for C2
+  traffic in Splunk, score, and isolate the host after analyst approval.
+trigger:
+  title_any: [LSASS, comsvcs, "UAC Bypass", "PowerShell Encoded", "Renamed PsExec", "Run Key", "Defender Disabled",
+              "Scheduled Task", "credential dumping", "Suspicious PowerShell", "turn off Microsoft Defender",
+              "Event Log Cleared", "Audit Log Cleared", "Password-Protected Archive", "Domain Admins",
+              "nltest", "Domain User Created", "Member Added", "PsExec Service", "Suspicious service installation"]
+  techniques_any: [T1003.001, T1548.002, T1059.001, T1547.001, T1053.005, T1685, T1685.005, T1569.002, T1136.002, T1098, T1560.001]
+priority: 50
+group_by: host
+steps:
+  - {id: iocs, action: extract_iocs}
+  - {id: ti, action: enrich_ti}
+  - {id: asset, action: enrich_asset}
+  - {id: identity, action: enrich_identity}
+  - id: process_tree
+    action: query_kql
+    when: "alert.hosts"
+    on_error: continue
+    with:
+      name: suspicious process lineage on the host (Defender XDR)
+      kql: |
+        DeviceProcessEvents
+        | where DeviceName startswith tolower("{{ alert.hosts[0] }}")
+        | where InitiatingProcessFileName in~ ("excel.exe", "winword.exe", "outlook.exe", "msteamsupd.exe", "fodhelper.exe", "pe.exe", "psexesvc.exe")
+            or FileName in~ ("rundll32.exe", "schtasks.exe", "net.exe", "nltest.exe", "wevtutil.exe", "rar.exe")
+        | project Timestamp, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
+        | order by Timestamp asc
+  - id: c2_from_host
+    action: query_splunk
+    when: "alert.hosts"
+    on_error: continue
+    with:
+      name: connections from the host to threat-intel destinations (Sysmon EID 3)
+      spl: >
+        index=sysmon EventID=3 Computer="{{ alert.hosts[0] }}*"
+        | lookup soclab_threat_intel indicator AS DestinationIp OUTPUT threat
+        | where isnotnull(threat)
+        | stats count earliest(_time) AS first latest(_time) AS last by Image DestinationIp DestinationHostname threat
+  - id: score
+    action: score
+    with:
+      add:
+        "host talks to known C2": "{{ 25 if steps.c2_from_host and steps.c2_from_host.count else 0 }}"
+  - id: approve
+    action: require_approval
+    when: "ctx.score >= 70"
+    with: {message: "Isolate {{ alert.hosts | join(', ') }} from the network? (risk score {{ ctx.score }})"}
+  - id: isolate
+    action: contain_host
+    when: "ctx.score >= 70"
+    foreach: "alert.hosts"
+    with: {host: "{{ item }}"}
+  - id: notify
+    action: notify
+    with: {message: "Endpoint case {{ case.id }}: {{ alert.title }} on {{ alert.hosts | join(', ') }} (score {{ ctx.score }})"}
+  - {id: ai, action: ai_summary, on_error: continue}
