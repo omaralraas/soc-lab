@@ -93,6 +93,19 @@ def note(case_id: int, text: str = Form(...)):
     return RedirectResponse(f"/cases/{case_id}", status_code=303)
 
 
+@app.post("/cases/{case_id}/ai-summary")
+def ai_summary(case_id: int):
+    st = engine().store
+    try:
+        from ai.assistant import summarize_case
+        text = summarize_case(st.case(case_id))
+        st.update_case(case_id, summary=text)
+        st.log(case_id, "ai", "ai", "AI summary generated - verify it against the evidence before using it")
+    except Exception as e:  # noqa: BLE001 - AI backend is optional
+        st.log(case_id, "ai", "error", f"AI summary failed: {type(e).__name__}: {str(e)[:200]} (start it: lab up ai)")
+    return RedirectResponse(f"/cases/{case_id}", status_code=303)
+
+
 @app.post("/cases/{case_id}/assign")
 def assign(case_id: int, assignee: str = Form(...)):
     st = engine().store

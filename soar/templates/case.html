@@ -17,7 +17,10 @@
  <tr><td>Assignee</td><td><form method="post" action="/cases/{{ c.id }}/assign"><input name="assignee" value="{{ c.assignee }}" placeholder="your name"> <button class="secondary">Assign</button></form></td></tr>
  <tr><td>Created / updated</td><td class="small">{{ c.created }} / {{ c.updated }}</td></tr>
 </table>
-{% if c.summary %}<h2>AI summary</h2><div class="small" style="white-space:pre-wrap">{{ c.summary }}</div>{% endif %}
+<h2>AI summary</h2>{% if c.summary %}<div class="small" style="white-space:pre-wrap">{{ c.summary }}</div>{% endif %}
+<form method="post" action="/cases/{{ c.id }}/ai-summary" onsubmit="this.querySelector('button').textContent='Summarising (10-60 s)...'">
+ <button class="secondary">{{ 'Regenerate' if c.summary else 'Generate' }} AI summary</button>
+ <span class="small muted">local model via <code>lab up ai</code> - check it against the evidence</span></form>
 </div>
 <div class="card"><h2 style="margin-top:0">Close the case</h2>
 <form method="post" action="/cases/{{ c.id }}/close">

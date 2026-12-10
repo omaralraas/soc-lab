@@ -295,6 +295,10 @@ def notify(run, message: str, **_):
 
 @action("ai_summary")
 def ai_summary(run, **_):
+    if os.environ.get("SOAR_AI_SUMMARY") != "1":
+        run.log("AI summary: click 'AI summary' on the case page (or set SOAR_AI_SUMMARY=1 to run it automatically)",
+                kind="skip")
+        return {"summary": None}
     try:
         from ai.assistant import summarize_case
         text = summarize_case(run.store.case(run.case_id))
