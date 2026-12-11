@@ -13,9 +13,12 @@ detection:
   filter_optional_sccm:
     ParentImage|endswith: '\CCM\CcmExec.exe'
   condition: all of selection_* and not 1 of filter_optional_*
-falsepositives: [Management agents (SCCM, Intune scripts) - add filters per parent]
+falsepositives: [Management agents (SCCM, Intune scripts) - add filters per parent, Intune management scripts]
 level: medium
 author: SOC Lab
 date: 2026-12-10
 references:
   - https://attack.mitre.org/
+references:
+  - https://attack.mitre.org/
+  - https://attack.mitre.org/techniques/T1027/
