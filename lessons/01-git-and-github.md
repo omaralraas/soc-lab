@@ -260,16 +260,22 @@ Switched to a new branch 'practice/encoded-powershell'
 **What just happened.** Git created the branch at the current commit and switched to it. The `*` moved
 to the new branch. Nothing changed on disk: both branches point at the same commit for now.
 
-If you see `fatal: a branch named 'practice/encoded-powershell' already exists`, you created it
-earlier. Switch to it without `-c`:
+If you see `fatal: a branch named 'practice/encoded-powershell' already exists`, it is left over from an
+earlier attempt. **Don't switch to it**: it was made from an older `main`, so switching would bring back
+older versions of the lab files (even this lesson). Delete it and create it again from today's `main`:
 
 ```powershell
-git switch practice/encoded-powershell
+git branch -D practice/encoded-powershell
+git switch -c practice/encoded-powershell
 ```
 
 ```text
-Switched to branch 'practice/encoded-powershell'
+Deleted branch practice/encoded-powershell (was ffb0534).
+Switched to a new branch 'practice/encoded-powershell'
 ```
+
+(`-D` deletes a branch name even if git thinks its commits are not merged. The hash in brackets will be
+different for you.)
 
 **The command, piece by piece.**
 
