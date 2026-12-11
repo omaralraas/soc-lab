@@ -41,13 +41,17 @@ Countries are ISO 3166 two-letter codes: United Kingdom = 'GB' (not 'UK'), Unite
 (SigninLogs.Location, tostring(LocationDetails.countryOrRegion), Splunk 'location.countryOrRegion')."""
 
 
-SPL_WORDS = ("spl", "splunk", "index=", "sourcetype", "tstats", "macro", "lookup", "stats count")
-KQL_WORDS = ("kql", "kusto", "sentinel", "defender", "advanced hunting", "summarize", "table ")
+ASK_LANGUAGE = "Which language - SPL or KQL? Say it in the request, e.g.  kql: failed sign-ins per user"
 
 
-def guess_language(text: str) -> str:
-    """KQL unless the request clearly talks Splunk."""
-    t = text.lower()
-    if any(w in t for w in SPL_WORDS) and not any(w in t for w in ("kql", "kusto", "sentinel")):
-        return "spl"
-    return "kql"
+def language_in(text: str) -> tuple[str | None, str]:
+    """The language the analyst named in THIS request, and the request without a leading 'spl:'/'kql:'.
+
+    The analyst must say SPL or KQL every time; nothing is guessed. Returns (None, text) when the request
+    names neither language, or both."""
+    import re
+    m = re.match(r"^\s*(spl|kql)\b\s*:?\s*(.*)$", text, re.I | re.S)
+    if m:
+        return m.group(1).lower(), m.group(2).strip()
+    found = {w.lower() for w in re.findall(r"\b(spl|kql)\b", text, re.I)}
+    return (found.pop() if len(found) == 1 else None), text.strip()

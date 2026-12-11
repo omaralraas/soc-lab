@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from .context import ROLE, briefing, guess_language
+from .context import ASK_LANGUAGE, ROLE, briefing, language_in
 from .llm import get_backend
 from .schema import kql_context, spl_context
 
@@ -457,12 +457,17 @@ def cli(a) -> int:
         return 1
     print(f"[query helper: {llm.name} / {llm.model}]")
     if action in ("ask", "spl", "kql"):
-        lang = action if action != "ask" else ("spl" if a.spl else "kql" if a.kql else guess_language(text))
+        lang = action if action != "ask" else ("spl" if a.spl else "kql" if a.kql else None)
+        if lang is None:
+            lang, text = language_in(text)
+        if lang is None or not text:
+            print(ASK_LANGUAGE if lang is None else "And what should the query look for?")
+            return 1
         res = generate_query(lang, text, run=not a.no_run, backend=llm)
         _show(lang, res, show_rows=a.show)
         return 0 if res["valid"] in (True, None) else 1
     if action == "chat":
-        return chat(llm, default_lang="spl" if a.spl else "kql", show_rows=a.show)
+        return chat(llm, show_rows=a.show)
     if action == "translate":
         target = a.to or ("kql" if "index=" in text or text.lstrip().startswith("|") else "spl")
         src = "spl" if target == "kql" else "kql"
@@ -482,14 +487,15 @@ def cli(a) -> int:
     return 0
 
 
-def chat(llm, default_lang: str = "kql", show_rows: bool = False) -> int:
-    """Interactive helper: keeps the last few requests so follow-ups work."""
-    print("Query helper - say what you want to look at. Follow-ups build on earlier queries.\n"
-          "  start a line with 'spl:' or 'kql:' to pick the language (sticky), 'new' to forget history, 'exit' to quit")
-    lang, history = default_lang, []
+def chat(llm, show_rows: bool = False) -> int:
+    """Interactive helper: keeps the last few requests so follow-ups work. Every line must say SPL or KQL."""
+    print("Query helper - say what you want to look at, and say SPL or KQL in EVERY request.\n"
+          "  e.g.  kql: failed sign-ins per user      spl: now add the source IPs\n"
+          "  Follow-ups build on earlier queries. 'new' forgets history, 'exit' quits.")
+    history = []
     while True:
         try:
-            line = input(f"\n{lang}> ").strip()
+            line = input("\nquery> ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             return 0
@@ -501,11 +507,10 @@ def chat(llm, default_lang: str = "kql", show_rows: bool = False) -> int:
             history = []
             print("(history cleared)")
             continue
-        m = re.match(r"^(spl|kql)\s*:\s*(.*)$", line, re.I)
-        if m:
-            lang, line = m.group(1).lower(), m.group(2).strip()
-            if not line:
-                continue
+        lang, line = language_in(line)
+        if lang is None or not line:
+            print(ASK_LANGUAGE if lang is None else "And what should the query look for?")
+            continue
         res = generate_query(lang, line, backend=llm, history=history)
         _show(lang, res, show_rows=show_rows, footer=False)
         if res["query"]:

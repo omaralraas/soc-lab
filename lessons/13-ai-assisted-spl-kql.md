@@ -18,7 +18,7 @@ trust it.
 ## Tools
 
 - PowerShell, in the folder `C:\Users\omara\soc-lab`, and the lab launcher `.\lab`
-- The AI query helper: `.\lab ai "what you want"` and `.\lab ai chat`
+- The AI query helper: `.\lab ai "kql: what you want"` (or `spl: ...`) and `.\lab ai chat`
 - The KQL console http://localhost:5000/kql (with its **Ask AI** box) and Splunk http://localhost:8000
   (`admin` / `SocLab!2026`, time picker **All time**)
 - The local model `qwen2.5-coder:7b`, running free on your GPU in the container `soclab-ollama` (Ollama)
@@ -83,7 +83,7 @@ answer, then run the query yourself.
 **Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
 
 ```powershell
-.\lab ai "Which IP addresses tried to sign in to more than 10 different accounts with a wrong password, and how many accounts did each try?" --show
+.\lab ai "kql: Which IP addresses tried to sign in to more than 10 different accounts with a wrong password, and how many accounts did each try?" --show
 ```
 
 Then open http://localhost:5000/kql, click in the query box, press **Ctrl+V** (the helper copied the
@@ -139,9 +139,9 @@ whether the answer is actually right.
 | Piece | What it does |
 |---|---|
 | `.\lab ai` | The AI query helper. |
-| `"Which IP addresses ..."` | Your request in plain English, inside double quotes so PowerShell passes it as one piece. |
+| `"kql: Which IP addresses ..."` | Your request in plain English, inside double quotes so PowerShell passes it as one piece. |
+| `kql:` | The language you want. **Required every time**: start with `kql:` or `spl:` (the words KQL or SPL anywhere in the request also work). Without it the helper writes nothing and replies *"Which language - SPL or KQL?"*. |
 | `--show` | Also print the first result rows (up to 5 rows, 6 columns). Without it you see only the row count. |
-| `--spl` / `--kql` | Force the language (not used here: KQL is the default unless you mention Splunk). |
 | `[query helper: ollama / qwen2.5-coder:7b]` | Which backend and model answered. |
 | `Checked: ... returns 1 row(s)` | The helper ran the query read-only on the KQL engine. |
 | `(copied to clipboard)` | Paste it with Ctrl+V. |
@@ -371,24 +371,26 @@ queries they produced, so "now only ..." builds on the previous query instead of
 .\lab ai chat
 ```
 
-The prompt changes to `kql>`. Type these two lines, pressing Enter after each and waiting for the answer:
+The prompt changes to `query>`. Type these two lines, pressing Enter after each and waiting for the answer.
+Every line must start with the language, `kql:` or `spl:`; a line without one gets the reply
+*"Which language - SPL or KQL?"* and no query:
 
 ```text
-failed sign-ins per IP address
-now only the ones from 198.51.100.77, per account
+kql: failed sign-ins per IP address
+kql: now only the ones from 198.51.100.77, per account
 ```
 
-Then type `exit` and press Enter. Other things you can type at the `kql>` prompt: `spl: ...` or
-`kql: ...` at the start of a line switches the language (it stays switched for the next questions),
-`new` forgets the history, `exit` quits.
+Then type `exit` and press Enter. Other things you can type at the `query>` prompt: `new` forgets the
+history, `exit` quits.
 
 **What you should see.**
 
 ```text
-Query helper - say what you want to look at. Follow-ups build on earlier queries.
-  start a line with 'spl:' or 'kql:' to pick the language (sticky), 'new' to forget history, 'exit' to quit
+Query helper - say what you want to look at, and say SPL or KQL in EVERY request.
+  e.g.  kql: failed sign-ins per user      spl: now add the source IPs
+  Follow-ups build on earlier queries. 'new' forgets history, 'exit' quits.
 
-kql> failed sign-ins per IP address
+query> kql: failed sign-ins per IP address
 
 KQL:
 
@@ -399,7 +401,7 @@ SigninLogs
 ...
 Checked: it runs on the lab data and returns 2 row(s). ...
 
-kql> now only the ones from 198.51.100.77, per account
+query> kql: now only the ones from 198.51.100.77, per account
 
 KQL:
 
@@ -437,8 +439,8 @@ you must read every line. `192.0.2.10` is the office's internet IP: 4 ordinary t
 
 | Piece | What it does |
 |---|---|
-| `.\lab ai chat` | Starts the conversation. The prompt shows the current language: `kql>` or `spl>`. |
-| `spl: ...` / `kql: ...` | Switches the language for this and the following requests. |
+| `.\lab ai chat` | Starts the conversation at the `query>` prompt. |
+| `kql: ...` / `spl: ...` | The language for this request. Needed on every line: nothing carries over and nothing is guessed. |
 | `new` | Forgets the earlier requests (start a new topic). |
 | `exit` | Leaves the chat. |
 | `where ResultType != "0"` | Every sign-in that did not succeed. |
@@ -460,7 +462,7 @@ judge the answer, and write the correct query.
 **Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
 
 ```powershell
-.\lab ai "Which devices connected to domains that are listed in ThreatIntelligenceIndicator, and how many connections each?" --show
+.\lab ai "kql: Which devices connected to domains that are listed in ThreatIntelligenceIndicator, and how many connections each?" --show
 ```
 
 **What you should see.**
@@ -548,7 +550,7 @@ correct queries in both languages.
 **Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
 
 ```powershell
-.\lab ai "get all tables ordered by row count" --show
+.\lab ai "kql: get all tables ordered by row count" --show
 ```
 
 Then run the correct KQL in the KQL console:
@@ -992,10 +994,10 @@ detections, queries and even these lessons **automatically**, on every change, w
 
 ## What you learned
 
-- `.\lab ai "..."` writes and checks one query (KQL unless you mention Splunk; `--spl` / `--kql`), copies
+- `.\lab ai "kql: ..."` / `"spl: ..."` writes and checks one query (you must name the language every time), copies
   it to the clipboard and hides the results unless you add `--show`. You run it and conclude.
-- `.\lab ai chat` keeps the last few requests, so follow-ups build on earlier queries; `spl:` / `kql:` switch
-  language, `new` clears history, `exit` quits. The KQL console has the same helper in its **Ask AI** box.
+- `.\lab ai chat` keeps the last few requests, so follow-ups build on earlier queries; every line starts with
+  `kql:` or `spl:`, `new` clears history, `exit` quits. The KQL console has the same helper in its **Ask AI** box.
 - The helper grounds the model in the lab: role, briefing (`ai\context.py`), real tables, columns, types and
   two sample rows. Small models only copy what they are shown.
 - Generate, validate, repair, **review**. A validated query can still answer the wrong question (the spray

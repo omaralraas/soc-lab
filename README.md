@@ -166,8 +166,8 @@ lab samples list|extract        the malware-like samples
 lab wazuh replay|logtest|rules|attack      replay logs, test rules, sync rules, LIVE attack lab
 lab rita [view]                 RITA results / interactive TUI
 lab attack                      MITRE ATT&CK Navigator layers + coverage matrix (docs/attack/)
-lab ai "<what you want>"         AI query helper: knows the lab, writes + checks the query, copies it (you run it)
-lab ai chat                     same, as a conversation (follow-ups build on earlier queries)
+lab ai "kql: <what you want>"    AI query helper (say kql: or spl: every time): writes + checks the query, copies it
+lab ai chat                     same, as a conversation; every line starts with kql: or spl:
 lab ai explain|translate|triage|playbook "<text>"   explain a query, SPL<->KQL, triage notes, draft a playbook
 ```
 

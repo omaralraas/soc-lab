@@ -122,12 +122,14 @@ def test_helper_knows_the_lab_and_follow_ups(monkeypatch, no_schema):
     assert "sign-ins per user" in llm.calls[0]  # earlier turn passed along for the follow-up
 
 
-def test_language_is_guessed_from_the_request():
-    from ai.context import guess_language
-    assert guess_language("failed sign-ins per IP") == "kql"
-    assert guess_language("in splunk, top processes by count") == "spl"
-    assert guess_language("tstats count by index") == "spl"
-    assert guess_language("sentinel query for index usage") == "kql"
+def test_language_must_be_named_in_each_request():
+    from ai.context import language_in
+    assert language_in("kql: failed sign-ins per IP") == ("kql", "failed sign-ins per IP")
+    assert language_in("SPL top processes by count") == ("spl", "top processes by count")
+    assert language_in("failed sign-ins per IP in kql please") == ("kql", "failed sign-ins per IP in kql please")
+    assert language_in("failed sign-ins per IP")[0] is None          # no language: the helper must ask
+    assert language_in("in splunk, top processes")[0] is None         # tool names don't count, only SPL/KQL
+    assert language_in("translate this spl to kql")[0] is None        # both named: ambiguous, ask
 
 
 def test_cli_hides_result_rows_unless_asked(monkeypatch, capsys):
@@ -138,8 +140,10 @@ def test_cli_hides_result_rows_unless_asked(monkeypatch, capsys):
         "query": "SigninLogs | take 1", "valid": True, "rows": 1, "attempts": 1, "engine_error": None,
         "explanation": "", "preview": [{"UserPrincipalName": "SECRET-ROW"}]})
     base = dict(spl=False, kql=False, to=None, no_run=False, backend="auto", model=None)
-    assistant.cli(argparse.Namespace(words=["failed", "sign-ins"], show=False, **base))
+    assert assistant.cli(argparse.Namespace(words=["failed", "sign-ins"], show=False, **base)) == 1
+    assert "Which language - SPL or KQL?" in capsys.readouterr().out     # no language named: ask, no query
+    assistant.cli(argparse.Namespace(words=["kql:", "failed", "sign-ins"], show=False, **base))
     out = capsys.readouterr().out
     assert "SigninLogs | take 1" in out and "SECRET-ROW" not in out and "Run it yourself" in out
-    assistant.cli(argparse.Namespace(words=["failed", "sign-ins"], show=True, **base))
+    assistant.cli(argparse.Namespace(words=["kql", "failed", "sign-ins"], show=True, **base))
     assert "SECRET-ROW" in capsys.readouterr().out
