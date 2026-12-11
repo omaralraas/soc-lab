@@ -18,7 +18,7 @@ def test_needs_come_from_query_blocks_and_extras(folder):
     assert lessons.needs("04", folder) == ["kusto", "soar"]       # KQL console is in the SOAR app
     assert lessons.needs("07", folder) == ["splunk", "kusto", "rita", "soar"]
     assert lessons.needs("10", folder) == []                      # YARA runs locally
-    assert lessons.needs("13", folder) == ["ai", "soar"]          # file missing: extras still apply
+    assert lessons.needs("13", folder) == ["soar"]                # file missing: extras still apply
 
 
 def test_plan_stops_what_the_lesson_does_not_use(folder):

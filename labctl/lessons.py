@@ -30,7 +30,7 @@ EXTRA: dict[str, set[str]] = {
     "08": {"wazuh", "soar"},              # Wazuh -> SOAR integration
     "09": {"splunk", "kusto"},            # lab sigma test
     "12": {"splunk", "kusto", "soar"},    # alerts come from Splunk and Sentinel
-    "13": {"ai", "soar"},                 # Ask AI box in the KQL console
+    "13": {"soar"},                       # Ask AI box in the KQL console (AI = Claude; the local model was removed)
     "14": {"splunk", "kusto"},            # pytest engine tests
     "15": {"splunk", "kusto", "wazuh", "soar"},
 }
