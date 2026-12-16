@@ -17,3 +17,6 @@ samples/decoded/
 stacks/wazuh/config/wazuh_indexer_ssl_certs/
 stacks/wazuh/upstream/
 soar/playbooks/drafts/
+# personal study notes (kept in their own private repo) and promo working files
+notes/
+brag-output/
