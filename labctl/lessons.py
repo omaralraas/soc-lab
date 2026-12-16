@@ -10,6 +10,7 @@ stop       (no number) the same for every lab service.
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -30,7 +31,7 @@ EXTRA: dict[str, set[str]] = {
     "08": {"wazuh", "soar"},              # Wazuh -> SOAR integration
     "09": {"splunk", "kusto"},            # lab sigma test
     "12": {"splunk", "kusto", "soar"},    # alerts come from Splunk and Sentinel
-    "13": {"soar"},                       # Ask AI box in the KQL console (AI = Claude; the local model was removed)
+    "13": {"soar"},                       # Ask AI box in the KQL console (+ the local model, see uses_local_ai)
     "14": {"splunk", "kusto"},            # pytest engine tests
     "15": {"splunk", "kusto", "wazuh", "soar"},
 }
@@ -83,7 +84,18 @@ def needs(nn: str, folder: Path = LESSONS) -> list[str]:
             need.add("kusto")
     if "kusto" in need:
         need.add("soar")  # the KQL console is part of the SOAR web app
+    if nn == "13" and uses_local_ai():
+        need.add("ai")
     return [s for s in ORDER if s in need]
+
+
+def uses_local_ai() -> bool:
+    """Lesson 13 runs the free local model unless Claude is chosen (LAB_AI_BACKEND) or signed in."""
+    backend = os.environ.get("LAB_AI_BACKEND", "auto").lower()
+    if backend in ("ollama", "anthropic"):
+        return backend == "ollama"
+    from ai.llm import Claude
+    return not Claude.has_credentials()
 
 
 def plan(nn: str, running: set[str], folder: Path = LESSONS) -> dict:

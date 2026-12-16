@@ -13,12 +13,20 @@ def folder(tmp_path):
     return tmp_path
 
 
-def test_needs_come_from_query_blocks_and_extras(folder):
+def test_needs_come_from_query_blocks_and_extras(folder, monkeypatch):
+    monkeypatch.setenv("LAB_AI_BACKEND", "anthropic")
     assert lessons.needs("03", folder) == ["splunk"]             # kql norun block doesn't count
     assert lessons.needs("04", folder) == ["kusto", "soar"]       # KQL console is in the SOAR app
     assert lessons.needs("07", folder) == ["splunk", "kusto", "rita", "soar"]
     assert lessons.needs("10", folder) == []                      # YARA runs locally
     assert lessons.needs("13", folder) == ["soar"]                # file missing: extras still apply
+
+
+def test_lesson_13_starts_the_local_model_unless_claude_is_chosen(folder, monkeypatch):
+    monkeypatch.setenv("LAB_AI_BACKEND", "ollama")
+    assert lessons.needs("13", folder) == ["ai", "soar"]
+    monkeypatch.setenv("LAB_AI_BACKEND", "anthropic")
+    assert lessons.needs("13", folder) == ["soar"]
 
 
 def test_plan_stops_what_the_lesson_does_not_use(folder):

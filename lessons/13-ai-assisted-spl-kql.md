@@ -38,9 +38,14 @@ trust it.
    ```
 
    `.\lab lesson start 13` starts only the services this lesson needs and stops the others to save
-   memory: the **AI model** (it downloads it on first use and loads it), the SOAR web app (for the KQL
-   console), and Splunk and the KQL engine, because the helper checks every query it writes on the real
-   data. When it prints **Ready** followed by the URLs, you can continue.
+   memory: the free local **AI model** (about 4.7 GB, downloaded the first time; a GPU makes it faster),
+   the SOAR web app (for the KQL console), and Splunk and the KQL engine, because the helper checks every
+   query it writes on the real data. When it prints **Ready** followed by the URLs, you can continue.
+
+   > **Prefer Claude?** The helper can use Claude instead of the local model (paid, and smarter). Sign in
+   > once with `ant auth login` (or set `ANTHROPIC_API_KEY`), then run `setx LAB_AI_BACKEND anthropic`
+   > and open a new PowerShell window. `lesson start 13` then skips the local model. Claude's answers
+   > will be worded differently from the examples below, but every step works the same way.
 
 2. Check what is running, in the same PowerShell window:
 
@@ -48,7 +53,8 @@ trust it.
    .\lab status
    ```
 
-   You want `soclab-ollama`, `soclab-soar`, `soclab-splunk` and `soclab-kusto` with `Up` next to them.
+   You want `soclab-soar`, `soclab-splunk` and `soclab-kusto` with `Up` next to them, plus
+   `soclab-ollama` if you use the local model.
 
 > **The helper writes queries; you draw the conclusions.** By default it does **not** show you the
 > results, only the query and how many rows it returned. It copies the query to your clipboard so you
