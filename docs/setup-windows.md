@@ -51,7 +51,7 @@ and restart Docker Desktop. `.\lab doctor` checks both settings.
 ## 3. First run
 
 ```powershell
-cd C:\Users\omara\soc-lab
+cd $HOME\soc-lab
 .\lab doctor
 .\lab start splunk
 ```

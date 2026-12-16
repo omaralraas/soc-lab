@@ -14,7 +14,9 @@ learn where each one lives, and meet the company you are defending.
 
 ## Tools
 
-- PowerShell, in the folder `C:\Users\omara\soc-lab`, and the lab launcher `.\lab`
+- PowerShell, in the folder `$HOME\soc-lab`, and the lab launcher `.\lab`. `$HOME` is your user folder
+  (e.g. `C:\Users\you`); the lessons assume you cloned the lab there. If you put it somewhere else,
+  use your own folder wherever a lesson says `$HOME\soc-lab`.
 - Docker Desktop (it runs every tool in a container)
 - Splunk Web http://localhost:8000 (`admin` / `SocLab!2026`)
 - KQL console http://localhost:5000/kql (no login)
@@ -30,7 +32,7 @@ learn where each one lives, and meet the company you are defending.
    `.\lab` command in this course is typed here:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 00
    ```
 
@@ -38,7 +40,7 @@ learn where each one lives, and meet the company you are defending.
    save memory), prepares the lesson's data, and prints **Ready** followed by the URLs to open. The first
    time it can take about 5 minutes. Wait for **Ready** before you continue.
 
-2. Check what is running, still in PowerShell in `C:\Users\omara\soc-lab`:
+2. Check what is running, still in PowerShell in `$HOME\soc-lab`:
 
    ```powershell
    .\lab status
@@ -48,7 +50,7 @@ learn where each one lives, and meet the company you are defending.
    explains this output line by line.
 
 > **`.\lab`, not `lab`.** PowerShell only runs programs from the current folder if you put `.\` in front.
-> If you see "The term 'lab' is not recognized", you typed `lab` or you are not in `C:\Users\omara\soc-lab`.
+> If you see "The term 'lab' is not recognized", you typed `lab` or you are not in `$HOME\soc-lab`.
 
 ## New words
 
@@ -75,7 +77,7 @@ needs. A health check finds those in seconds instead of an hour of guessing.
 
 **What we're going to do.** Run the lab's built-in health check and read every line it prints.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab doctor
@@ -107,7 +109,7 @@ All good.
 **What just happened.** The doctor checked four areas:
 
 - **Docker**: the engine runs, and it may use 12 CPUs and **9.7 GB of RAM** (the file
-  `C:\Users\omara\.wslconfig` gives Docker 10 GB). `vm.max_map_count = 262144` is a Linux kernel
+  `$HOME\.wslconfig` gives Docker 10 GB). `vm.max_map_count = 262144` is a Linux kernel
   setting the Wazuh indexer needs; below 262144 the indexer refuses to start.
 - **Images**: the downloaded "templates" each container is built from. A `[WARN]` here only means it
   will download on first start.
@@ -138,7 +140,7 @@ with `soclab-`. Knowing what is running tells you which URLs will work and how m
 
 **What we're going to do.** List the running lab containers and the URLs they serve.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab status
@@ -197,7 +199,7 @@ it. Every SOC keeps a short briefing like this for new analysts.
 
 **What we're going to do.** Open the scenario briefing and learn the hosts, users and normal activity.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code docs\scenario-briefing.md
@@ -463,7 +465,7 @@ analysts keep a terminal open next to the SIEM for exactly this.
 
 **What we're going to do.** Run one SPL and one KQL query from PowerShell.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab spl "index=linux sourcetype=linux_secure action=failure | stats count by src | sort - count | head 3"
@@ -578,7 +580,7 @@ means "look at this now". Wazuh is a "second opinion" next to the SIEM.
 
 **What we're going to do.** Open the Wazuh dashboard and list alerts of level 12 or higher.
 
-**Do it.** First check Wazuh is running. In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** First check Wazuh is running. In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab status
@@ -644,7 +646,7 @@ which command creates what lets you rebuild the lab, and tells you which numbers
 **What we're going to do.** Look at the generator's options and at the data folder. Do **not** run
 `lab generate` now: it would rebuild the data while the SIEMs hold the old copy.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab generate --help
@@ -713,7 +715,7 @@ at the end of a session can mean reloading everything next time.
 **What we're going to do.** Read the options of `lab down` and learn when to use `--wipe`. Just read
 it: don't stop anything yet (the Clean up section at the end does that).
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab down --help
@@ -827,7 +829,7 @@ few user programs, so that is normal.
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 00

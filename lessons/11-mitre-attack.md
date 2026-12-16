@@ -17,9 +17,9 @@ and close one in KQL.
 
 ## Tools
 
-- PowerShell in `C:\Users\omara\soc-lab`: `.\lab attack`, `code`
+- PowerShell in `$HOME\soc-lab`: `.\lab attack`, `code`
 - The lab's Python prompt (`.\.venv\Scripts\python`), with pySigma's live ATT&CK data
-- VS Code, for your own mapping notes (in `C:\Users\omara\lab-work`)
+- VS Code, for your own mapping notes (in `$HOME\lab-work`)
 - [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) in your browser
 - KQL console http://localhost:5000/kql (paste, Ctrl+Enter); Splunk http://localhost:8000 (All time) for two checks
 - [attack.mitre.org](https://attack.mitre.org/) and the [ATT&CK release notes](https://attack.mitre.org/resources/updates/)
@@ -33,7 +33,7 @@ and close one in KQL.
 1. Open PowerShell, go to the lab folder and start the lesson:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 11
    ```
 
@@ -41,7 +41,7 @@ and close one in KQL.
    container that hosts the KQL console, plus Splunk for two checks) and stops the others to save
    memory. It makes sure the data is loaded and prints **Ready** with the URLs. Wait for **Ready**.
 
-2. Check what is running, still in PowerShell in `C:\Users\omara\soc-lab`:
+2. Check what is running, still in PowerShell in `$HOME\soc-lab`:
 
    ```powershell
    .\lab status
@@ -54,7 +54,7 @@ and close one in KQL.
 
 4. **Where things are typed.** `.\lab ...` commands: **PowerShell**. Lines like
    `m.mitre_attack_version`: the **Python prompt** (`>>>`), started in PowerShell in
-   `C:\Users\omara\soc-lab` with `.\.venv\Scripts\python`. KQL: the **KQL console**.
+   `$HOME\soc-lab` with `.\.venv\Scripts\python`. KQL: the **KQL console**.
 
 ## New words
 
@@ -83,7 +83,7 @@ antivirus, clearing logs).
 
 **What we're going to do.** Print the ATT&CK version pySigma uses, and its list of tactics.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`, start Python:
+**Do it.** In PowerShell, in `$HOME\soc-lab`, start Python:
 
 ```powershell
 .\.venv\Scripts\python
@@ -198,8 +198,8 @@ technique can serve several tactics.
 in the work folder (the first line creates the folder if lesson 10 did not):
 
 ```powershell
-New-Item -ItemType Directory -Force C:\Users\omara\lab-work
-code C:\Users\omara\lab-work\attack-mapping.md
+New-Item -ItemType Directory -Force $HOME\lab-work
+code $HOME\lab-work\attack-mapping.md
 ```
 
 In **VS Code**, paste this table, fill in the last two columns from memory (and lessons 02-07), and save:
@@ -310,9 +310,9 @@ the new `svc_bkp`. (`A10-defense-evasion` is just the step's name; its technique
 
 | Piece | What it does |
 |---|---|
-| `New-Item -ItemType Directory -Force C:\Users\omara\lab-work` | Create the work folder (no error if it exists). |
-| `code C:\Users\omara\lab-work\attack-mapping.md` | Create your notes file outside the repo. |
-| `json.load(open(r"data\out\scenario.json"))` | Read the scenario's ground truth (spoilers). Python must run in `C:\Users\omara\soc-lab` for this relative path. |
+| `New-Item -ItemType Directory -Force $HOME\lab-work` | Create the work folder (no error if it exists). |
+| `code $HOME\lab-work\attack-mapping.md` | Create your notes file outside the repo. |
+| `json.load(open(r"data\out\scenario.json"))` | Read the scenario's ground truth (spoilers). Python must run in `$HOME\soc-lab` for this relative path. |
 | `["attack_steps"]` | The part listing each attack step. |
 | `steps.items()` | Each step name with its details. |
 | `info["first_seen"][11:16]` | Characters 11-15 of the timestamp: the `HH:MM`. |
@@ -333,7 +333,7 @@ Suricata, Zeek, Wazuh and YARA rules) and the scenario's techniques, and writes 
 **What we're going to do.** Generate the layers, load them into the ATT&CK Navigator, and read the three
 numbers.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab attack
@@ -343,9 +343,9 @@ Then in your browser:
 
 1. Open https://mitre-attack.github.io/attack-navigator/
 2. Click **Open Existing Layer** → **Upload from local**, and choose
-   `C:\Users\omara\soc-lab\docs\attack\coverage.json`.
+   `$HOME\soc-lab\docs\attack\coverage.json`.
 3. Open a new tab in the Navigator (the **+** next to the layer tab) and repeat with
-   `C:\Users\omara\soc-lab\docs\attack\gaps.json`.
+   `$HOME\soc-lab\docs\attack\gaps.json`.
 
 If the Navigator shows a message about the layer's ATT&CK version, accept it and continue.
 
@@ -353,7 +353,7 @@ If the Navigator shows a message about the layer's ATT&CK version, accept it and
 
 ```text
 ATT&CK: 30 techniques covered; scenario uses 33; gaps: ['T1016', 'T1033', 'T1059.003', 'T1070.004', 'T1078.002', 'T1135', 'T1570']
-Wrote C:\Users\omara\soc-lab\docs\attack\coverage.json, scenario.json, gaps.json, coverage.md
+Wrote $HOME\soc-lab\docs\attack\coverage.json, scenario.json, gaps.json, coverage.md
 ```
 
 If you kept and merged the two Sigma rules from lesson 09, the line reads
@@ -394,7 +394,7 @@ a rule for. For each gap, name the log source, then prove the evidence is there 
 **What we're going to do.** List the gaps from `coverage.md`, name a log source for each, and look at the
 evidence for three of them.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 Select-String -Path docs\attack\coverage.md -Pattern "\*\*GAP\*\*"
@@ -709,7 +709,7 @@ in `coverage.md` (once per tactic section) and why one detection for it fills fo
 </details>
 
 **2. How many techniques does the lab's coverage layer contain, and how many does the gaps layer?**
-(Python, in `C:\Users\omara\soc-lab`.)
+(Python, in `$HOME\soc-lab`.)
 
 <details><summary>Answer</summary>
 
@@ -758,7 +758,7 @@ version: build each admin's usual source workstations from 30 days of history an
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 11

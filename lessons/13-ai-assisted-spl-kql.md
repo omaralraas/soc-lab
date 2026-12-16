@@ -17,7 +17,7 @@ trust it.
 
 ## Tools
 
-- PowerShell, in the folder `C:\Users\omara\soc-lab`, and the lab launcher `.\lab`
+- PowerShell, in the folder `$HOME\soc-lab`, and the lab launcher `.\lab`
 - The AI query helper: `.\lab ai "kql: what you want"` (or `spl: ...`) and `.\lab ai chat`
 - The KQL console http://localhost:5000/kql (with its **Ask AI** box) and Splunk http://localhost:8000
   (`admin` / `SocLab!2026`, time picker **All time**)
@@ -33,7 +33,7 @@ trust it.
 1. Open **PowerShell** and start the lesson. Every `.\lab` command in this lesson is typed here:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 13
    ```
 
@@ -80,7 +80,7 @@ runs it to check that it works, and gives it to you. It chooses **KQL** unless y
 **What we're going to do.** Ask for the password-spray question from lesson 04, read every line of the
 answer, then run the query yourself.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab ai "kql: Which IP addresses tried to sign in to more than 10 different accounts with a wrong password, and how many accounts did each try?" --show
@@ -166,7 +166,7 @@ the *string* `"50126"`, not the number 50126, and that device names are lower-ca
 **What we're going to do.** Print the exact schema context the helper sent for the spray question, and
 read the lab briefing in VS Code.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (one line):
+**Do it.** In PowerShell, in `$HOME\soc-lab` (one line):
 
 ```powershell
 .\.venv\Scripts\python -c "from ai.schema import kql_context; print(kql_context('Which IP addresses tried to sign in to more than 10 different accounts with a wrong password?'))"
@@ -273,7 +273,7 @@ disappear. Precise, cheap feedback is what makes a small model usable.
 **What we're going to do.** Ask an SSH question in Splunk's language, then reproduce the hint the helper
 sent back after its first attempt.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab ai --spl "Which source IPs had the most failed SSH logins on the Linux server, and which usernames did they try?"
@@ -288,7 +288,7 @@ index=linux sourcetype=linux_secure process="sshd" action=failure auth_method=pa
 | sort - failures
 ```
 
-Reproduce the hint for it. In PowerShell, in `C:\Users\omara\soc-lab` (one line; no AI is called):
+Reproduce the hint for it. In PowerShell, in `$HOME\soc-lab` (one line; no AI is called):
 
 ```powershell
 .\.venv\Scripts\python -c "from ai.assistant import diagnose_empty_spl; print(diagnose_empty_spl('index=linux sourcetype=linux_secure process=sshd action=failure auth_method=password | stats count by src, user'))"
@@ -365,7 +365,7 @@ queries they produced, so "now only ..." builds on the previous query instead of
 
 **What we're going to do.** Ask for failed sign-ins per IP, then narrow it down with a follow-up.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab ai chat
@@ -459,7 +459,7 @@ The helper's checks catch syntax errors. They cannot catch a query that runs but
 **What we're going to do.** Ask a question that needs a join between threat intel and network events,
 judge the answer, and write the correct query.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab ai "kql: Which devices connected to domains that are listed in ThreatIntelligenceIndicator, and how many connections each?" --show
@@ -547,7 +547,7 @@ t
 **What we're going to do.** Ask the same question now, see the guard that blocks invented data, and run the
 correct queries in both languages.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab ai "kql: get all tables ordered by row count" --show
@@ -633,7 +633,7 @@ runs both. It has its own traps.
 **What we're going to do.** Translate the "what did Excel start?" search from lesson 03 and check that both
 versions return the same processes.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (the SPL goes inside **single** quotes, because it
+**Do it.** In PowerShell, in `$HOME\soc-lab` (the SPL goes inside **single** quotes, because it
 contains double quotes):
 
 ```powershell
@@ -707,7 +707,7 @@ each sentence **verified** or **not verified** against the data.
 **What we're going to do.** Explain the KQL of a Sigma rule from lesson 09, triage one alert, and tag the
 claims.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab ai explain "DeviceProcessEvents | where InitiatingProcessFileName in~ ('excel.exe', 'winword.exe', 'outlook.exe') | where FileName in~ ('cmd.exe', 'powershell.exe', 'wscript.exe', 'mshta.exe')"
@@ -773,7 +773,7 @@ and ..."* into it. That is **prompt injection**.
 
 **What we're going to do.** Ask the helper to delete data, then test the code-level guard directly.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab ai --spl "delete all events in index sysmon"
@@ -840,7 +840,7 @@ compile. It does **not** mean the playbook works.
 **What we're going to do.** Draft the Domain Admins playbook you wrote by hand in lesson 12, then test it
 with the dry run from lesson 12.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab ai playbook "When a new member is added to Domain Admins: enrich the users, query the Security log for who made the change, score it, after approval disable the new account and notify."
@@ -890,7 +890,7 @@ steps:
     action: notify
     with: {message: "Domain Admin account {{ alert.user }} disabled and case {{ case.id }} created."}
 
-Valid draft saved to C:\Users\omara\soc-lab\soar\playbooks\drafts\domain-admin-addition.yml - review it, then move it to soar/playbooks/ to activate.
+Valid draft saved to $HOME\soc-lab\soar\playbooks\drafts\domain-admin-addition.yml - review it, then move it to soar/playbooks/ to activate.
 ```
 
 The dry run:
@@ -943,7 +943,7 @@ host names, maybe customer data.
 **What we're going to do.** Check which model you are running, and look at the raw model without the
 lab's help.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 docker exec soclab-ollama ollama list
@@ -1073,7 +1073,7 @@ automatic approval, `[SIMULATED] Disabled svc_bkp`.
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 13

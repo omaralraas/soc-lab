@@ -32,7 +32,7 @@ On the way you will spot the first real signs of the intrusion.
 1. In PowerShell, go to the lab folder and start the lesson:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 02
    ```
 
@@ -864,7 +864,7 @@ out what it really is.
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 02

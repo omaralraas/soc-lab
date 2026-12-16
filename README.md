@@ -27,7 +27,7 @@ Prerequisites: Docker Desktop running ("Engine running"), about 25 GB free disk 
 See [docs/setup-windows.md](docs/setup-windows.md) for the hypervisor/VirtualBox boot-menu tip.
 
 ```powershell
-cd C:\Users\omara\soc-lab
+cd $HOME\soc-lab
 .\lab doctor              # checks Docker, memory, ports, images (first run creates .venv)
 .\lab lesson start 00     # starts exactly what lesson 00 needs and prepares its data (~5 min the first time)
 ```

@@ -18,7 +18,7 @@ the GitHub flow you would use to publish it as a portfolio project.
 
 ## Tools
 
-- PowerShell, in the folder `C:\Users\omara\soc-lab`, and the lab's Python: `.\.venv\Scripts\python`
+- PowerShell, in the folder `$HOME\soc-lab`, and the lab's Python: `.\.venv\Scripts\python`
 - pytest (the Python test runner), the files in `tests\`
 - VS Code, opened from PowerShell with `code <file>`
 - `.github\workflows\ci.yml` and `.github\workflows\wazuh.yml` (GitHub Actions), actionlint (in Docker)
@@ -33,7 +33,7 @@ the GitHub flow you would use to publish it as a portfolio project.
 1. Open **PowerShell** and start the lesson. Every command in this lesson is typed here:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 14
    ```
 
@@ -85,7 +85,7 @@ because they take seconds and catch most mistakes.
 
 **What we're going to do.** Run only the unit tests, by excluding every marker.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (one line):
+**Do it.** In PowerShell, in `$HOME\soc-lab` (one line):
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q -m "not splunk and not kusto and not network and not wazuh and not ai and not rita"
@@ -132,7 +132,7 @@ backend), remembers the answer, and adds a **skip** to every test whose engine i
 **What we're going to do.** Run the detection tests with both engines up, then pretend the KQL engine is
 down and run them again.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q tests\test_detections.py
@@ -205,7 +205,7 @@ the test **expected** (here, the number from `expectations.yml`).
 **What we're going to do.** Change one expected number, run the matching test, read the failure, and put
 the number back.
 
-**Do it.** Open the file, from PowerShell in `C:\Users\omara\soc-lab`:
+**Do it.** Open the file, from PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 code tests\expectations.yml
@@ -293,7 +293,7 @@ forgets. Cheap checks like this keep a growing rule set consistent.
 **What we're going to do.** Add a test that fails if any (non-correlation) Sigma rule misses one of those
 four fields, and run it.
 
-**Do it.** Open the test file, from PowerShell in `C:\Users\omara\soc-lab`:
+**Do it.** Open the test file, from PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 code tests\test_detections.py
@@ -358,7 +358,7 @@ fails if a rule has **no** line in `expectations.yml`, so you cannot forget it.
 
 **What we're going to do.** List the test cases pytest generates for one rule, without running them.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q --collect-only tests\test_detections.py -k wevtutil
@@ -413,7 +413,7 @@ depend on something the test environment doesn't have).
 **What we're going to do.** Run the tests for lesson 12's queries, then see what a failing expect line
 looks like.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q tests\test_lessons.py -k "12-soar"
@@ -473,7 +473,7 @@ less often.
 **What we're going to do.** Read `ci.yml` and `wazuh.yml`, list the jobs, what each proves and when each
 runs.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code .github\workflows\ci.yml
@@ -554,7 +554,7 @@ it runs shellcheck on `run:` scripts.
 
 **What we're going to do.** Run actionlint on the lab's workflows, then see what it says about a broken one.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (Docker must be running; the image downloads the
+**Do it.** In PowerShell, in `$HOME\soc-lab` (Docker must be running; the image downloads the
 first time):
 
 ```powershell
@@ -609,7 +609,7 @@ A fresh CI machine only has what the workflow creates.
 **What we're going to do.** Find the commit that closed one such gap, see what would have failed without
 it, and find a second gap that is still open.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git log --oneline -- .github/workflows/ci.yml
@@ -674,14 +674,14 @@ reviews, and only then is it merged. **Branch protection** makes GitHub enforce 
 **What we're going to do.** Check the current state, then read the full flow so you can run it when you
 are ready.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git remote -v
 git branch --show-current
 ```
 
-When you decide to publish (not now), the flow is, in PowerShell in `C:\Users\omara\soc-lab`:
+When you decide to publish (not now), the flow is, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 gh auth login
@@ -760,7 +760,7 @@ that nothing disruptive happens before a human approves?**
 
 <details><summary>Answer</summary>
 
-In PowerShell, in `C:\Users\omara\soc-lab`: `.\.venv\Scripts\python -m pytest -q tests\test_soar.py`
+In PowerShell, in `$HOME\soc-lab`: `.\.venv\Scripts\python -m pytest -q tests\test_soar.py`
 runs them; add `--collect-only` to read their names: **9 tests collected**. They are unit tests (fake
 query results, a temporary case database), so they need no engine. The proof is `test_spray_playbook_waits_for_approval_then_disables_user`:
 it sends the spray incident, checks the case is "Awaiting approval" and that `disabled_users.json` does
@@ -808,7 +808,7 @@ all if Splunk is down).
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 14

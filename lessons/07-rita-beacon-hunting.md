@@ -33,7 +33,7 @@ core math yourself in SPL and KQL so the score is no longer a black box.
 1. **Start this lesson's services.** Open PowerShell, go to the lab folder and run:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 07
    ```
 
@@ -56,9 +56,9 @@ core math yourself in SPL and KQL so the score is no longer a black box.
      soclab-splunk                    Up 11 hours (healthy)
    ```
 
-3. **Keep one PowerShell window open** in `C:\Users\omara\soc-lab` for Steps 1-5. Step 1 loads RITA's
+3. **Keep one PowerShell window open** in `$HOME\soc-lab` for Steps 1-5. Step 1 loads RITA's
    results into a variable called `$rita`, and Steps 2-5 use it. A variable lives only in the window where
-   you created it: if you open a new window, run `cd C:\Users\omara\soc-lab` and the `$rita = ...` line
+   you created it: if you open a new window, run `cd $HOME\soc-lab` and the `$rita = ...` line
    from Step 1 again.
 
 4. **Splunk:** http://localhost:8000, log in, open **Search & Reporting**, set the time picker to
@@ -115,7 +115,7 @@ first two for you; you do not need to run them:
 to search, **`?`** for help and **`q`** to quit. It shows the same rows as the CSV. You may try it; the
 rest of this lesson uses the CSV, which is easier to filter.
 
-Now, in PowerShell in `C:\Users\omara\soc-lab`, run these three lines one at a time:
+Now, in PowerShell in `$HOME\soc-lab`, run these three lines one at a time:
 
 ```powershell
 Get-Content data\out\network\rita.csv -TotalCount 2
@@ -951,7 +951,7 @@ domain (2-6 lookups each). The same long-tail picture as Step 8, from a differen
 
 ## Clean up
 
-When you finish, run in PowerShell in `C:\Users\omara\soc-lab`:
+When you finish, run in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 07

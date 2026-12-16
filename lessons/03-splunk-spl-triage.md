@@ -20,7 +20,7 @@ use every day.
 - Macros `` `sysmon` ``, `` `winsec` ``, `` `winsys` ``, `` `zeek(conn)` ``, `` `email` ``,
   `` `ti_match(field)` ``, `` `asset_enrich(field)` ``
 - Lookups `soclab_threat_intel`, `soclab_assets`, `soclab_identities`
-- PowerShell in `C:\Users\omara\soc-lab` (decoding, and one look inside the Splunk container)
+- PowerShell in `$HOME\soc-lab` (decoding, and one look inside the Splunk container)
 - Docs: [SPL search reference](https://docs.splunk.com/Documentation/Splunk/latest/SearchReference/WhatsInThisManual) ·
   [MITRE ATT&CK](https://attack.mitre.org/) · the lab's [SPL cheat sheet](../docs/cheatsheets/spl.md)
 
@@ -33,7 +33,7 @@ use every day.
 1. In PowerShell, go to the lab folder and start the lesson:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 03
    ```
 
@@ -100,7 +100,7 @@ index=sysmon | head 1 | table index sourcetype source
 ```
 <!-- expect: source::WinEventLog...; json; soclab -->
 
-Then, in PowerShell (in `C:\Users\omara\soc-lab`), look inside the Splunk container at Splunk's
+Then, in PowerShell (in `$HOME\soc-lab`), look inside the Splunk container at Splunk's
 built-in default and at the merged result:
 
 ```powershell
@@ -1240,7 +1240,7 @@ Only `203.0.113.66`, **QuillBeacon C2**, 867 connections - matching Sysmon exact
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 03

@@ -17,9 +17,9 @@ hash to find the same file in network, endpoint, email and threat-intelligence d
 
 ## Tools
 
-- PowerShell in `C:\Users\omara\soc-lab`: `.\lab samples list`, `.\lab yara`, `code`
+- PowerShell in `$HOME\soc-lab`: `.\lab samples list`, `.\lab yara`, `code`
 - The lab's Python prompt (`.\.venv\Scripts\python`, with `yara-python` installed)
-- VS Code, for the `.yar` files you write (in a work folder `C:\Users\omara\lab-work`)
+- VS Code, for the `.yar` files you write (in a work folder `$HOME\lab-work`)
 - Splunk Search & Reporting http://localhost:8000 (`admin` / `SocLab!2026`), time picker **All time**
 - KQL console http://localhost:5000/kql (paste, Ctrl+Enter)
 - Docs: [Writing YARA rules](https://yara.readthedocs.io/en/stable/writingrules.html)
@@ -33,7 +33,7 @@ hash to find the same file in network, endpoint, email and threat-intelligence d
 1. Open PowerShell, go to the lab folder and start the lesson:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 10
    ```
 
@@ -42,7 +42,7 @@ hash to find the same file in network, endpoint, email and threat-intelligence d
    others to save memory. It makes sure the data is loaded and prints **Ready** with the URLs. Wait for
    **Ready**. (Steps 1-7 need no running service at all: YARA runs in the lab's Python.)
 
-2. Check what is running, still in PowerShell in `C:\Users\omara\soc-lab`:
+2. Check what is running, still in PowerShell in `$HOME\soc-lab`:
 
    ```powershell
    .\lab status
@@ -53,12 +53,12 @@ hash to find the same file in network, endpoint, email and threat-intelligence d
 3. Make a work folder for the rules you write. It is outside the repository, so git ignores it:
 
    ```powershell
-   New-Item -ItemType Directory -Force C:\Users\omara\lab-work
+   New-Item -ItemType Directory -Force $HOME\lab-work
    ```
 
 4. **Where things are typed.** Commands such as `.\lab yara` go into **PowerShell**. Lines such as
    `samples.load("msteamsupd.exe")` go into the **Python prompt** (`>>>`), which you start in PowerShell
-   in `C:\Users\omara\soc-lab` with `.\.venv\Scripts\python`. A YARA rule (`rule ... { ... }`) is the
+   in `$HOME\soc-lab` with `.\.venv\Scripts\python`. A YARA rule (`rule ... { ... }`) is the
    content of a **file** you edit in **VS Code**. Typing a rule into PowerShell fails.
 
 ## New words
@@ -90,7 +90,7 @@ encoded**, and decodes it only in memory.
 **What we're going to do.** List the samples with their hashes, then look at what one sample looks like
 on disk.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab samples list
@@ -146,7 +146,7 @@ the rules in `detections\yara\`. CI runs the same check (`tests\test_detections.
 
 **What we're going to do.** Run the self-test and read the result for each sample.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab yara
@@ -193,7 +193,7 @@ versions.
 
 **What we're going to do.** Open the rule and explain every line of it.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code detections\yara\quillbeacon_implant.yar
@@ -271,7 +271,7 @@ exactly what rule writers look for. A run of at least 8 printable bytes filters 
 
 **What we're going to do.** Load the implant in memory and list its readable strings.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`, start the Python prompt:
+**Do it.** In PowerShell, in `$HOME\soc-lab`, start the Python prompt:
 
 ```powershell
 .\.venv\Scripts\python
@@ -310,7 +310,7 @@ byte that happens to be printable sometimes sticks to the front (`DQBCN...`, `hU
 
 | Piece | What it does |
 |---|---|
-| `.\.venv\Scripts\python` (PowerShell) | Start the lab's Python. Start it in `C:\Users\omara\soc-lab`, or `labctl` is not found. |
+| `.\.venv\Scripts\python` (PowerShell) | Start the lab's Python. Start it in `$HOME\soc-lab`, or `labctl` is not found. |
 | `import re` | Load Python's regular-expression module. |
 | `from labctl import samples` | Load the lab's sample decoder. |
 | `samples.load("msteamsupd.exe")` | Read `samples\msteamsupd.exe.b64`, base64-decode, XOR with 0x5A: the real bytes, in memory only. |
@@ -413,7 +413,7 @@ nine samples, then show that the `xor` modifier finds nothing.
 **Do it.** Open a **second** PowerShell window (leave Python running in the first), then:
 
 ```powershell
-code C:\Users\omara\lab-work\QuillBeacon_XOR_Config.yar
+code $HOME\lab-work\QuillBeacon_XOR_Config.yar
 ```
 
 In **VS Code**, paste this into the new, empty file and save (Ctrl+S):
@@ -436,8 +436,8 @@ rule QuillBeacon_XOR_Config
 Back at the Python `>>>` prompt:
 
 ```python
-import yara
-r = yara.compile(filepath=r"C:\Users\omara\lab-work\QuillBeacon_XOR_Config.yar")
+import os, yara
+r = yara.compile(filepath=os.path.expanduser(r"~\lab-work\QuillBeacon_XOR_Config.yar"))
 {n: [m.rule for m in r.match(data=samples.load(n))] for n in samples.names()}
 x = yara.compile(source='rule XorTry { strings: $a = "c2=sync" xor condition: $a }')
 {n: [m.rule for m in x.match(data=samples.load(n))] for n in samples.names()}
@@ -466,12 +466,13 @@ turns the encoded bytes back into `c2=sync`. For multi-byte keys you either matc
 
 | Piece | What it does |
 |---|---|
-| `code C:\Users\omara\lab-work\QuillBeacon_XOR_Config.yar` | Create/open the rule file in your work folder. |
+| `code $HOME\lab-work\QuillBeacon_XOR_Config.yar` | Create/open the rule file in your work folder. |
 | `rule QuillBeacon_XOR_Config` | The rule's name. |
 | `meta:` | Description, author, ATT&CK (T1071.001 = C2 over web protocols). |
 | `$blob = { 51 42 43 4E 12 50 1C }` | `51 42 43 4E` = `QBCN`; `12 50 1C` = encoded `c2=`. |
 | `uint16(0) == 0x5A4D and $blob` | A PE file that contains those 7 bytes. |
-| `yara.compile(filepath=r"...")` | Compile the rule from the file. `r"..."` keeps the backslashes as they are. |
+| `yara.compile(filepath=...)` | Compile the rule from the file. |
+| `os.path.expanduser(r"~\lab-work\...")` | Turn `~` into your user folder. `r"..."` keeps the backslashes as they are. |
 | `samples.names()` | The nine sample names. |
 | `r.match(data=samples.load(n))` | Scan the in-memory bytes of sample `n`. |
 | `{n: [...] for n in ...}` | A dictionary: sample name → list of matching rule names. |
@@ -703,7 +704,7 @@ Defender for a whole folder to make that stop.
 **What we're going to do.** Scan the `stacks` folder (the lab's configuration files), then compare the
 safe ways to scan the samples.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab yara stacks
@@ -846,7 +847,7 @@ a production rule would also look for the command-execution functions themselves
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 10
@@ -854,7 +855,7 @@ When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
 
 This stops the services this lesson started, resets the lesson state and frees the memory. Your data is
 kept, so the next start is quick. `.\lab lesson stop 10 --wipe` also deletes the stored data, so the next
-start rebuilds everything from scratch (slower). Your rule files in `C:\Users\omara\lab-work` are not
+start rebuilds everything from scratch (slower). Your rule files in `$HOME\lab-work` are not
 touched.
 
 ## Next lesson

@@ -33,7 +33,7 @@ test your own.
 1. **Start this lesson's services.** Open PowerShell, go to the lab folder and run:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 06
    ```
 
@@ -62,8 +62,8 @@ test your own.
 
 4. **KQL:** http://localhost:5000/kql. Clear the box (Ctrl+A, Delete), paste, press **Ctrl+Enter**.
 
-5. **PowerShell:** every PowerShell command in this lesson runs in `C:\Users\omara\soc-lab`. If you
-   opened a new window, run `cd C:\Users\omara\soc-lab` first.
+5. **PowerShell:** every PowerShell command in this lesson runs in `$HOME\soc-lab`. If you
+   opened a new window, run `cd $HOME\soc-lab` first.
 
 6. **How to read the outputs.** Outputs are text tables captured with `.\lab spl` and `.\lab kql`. Long
    values are cut and end with `...`. The terminal prints `_time` as `2026-12-09T09:31:46.115+00:00`;
@@ -106,7 +106,7 @@ index=suricata | stats count by event_type | sort - count
 ```
 <!-- expect: alert; 950; fileinfo; http -->
 
-Then in PowerShell, in `C:\Users\omara\soc-lab`, the same alerts from disk (two commands, one per line):
+Then in PowerShell, in `$HOME\soc-lab`, the same alerts from disk (two commands, one per line):
 
 ```powershell
 (Select-String -Path data\out\network\suricata\eve.json -Pattern '"event_type":"alert"').Count
@@ -332,7 +332,7 @@ is matched inside that part of the traffic, until the next buffer.
 
 **What we're going to do.** Open the lab rules in VS Code and read SID 9000001.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code detections\suricata\lab.rules
@@ -670,7 +670,7 @@ packet of the stream.
 **What we're going to do.** Read the rule's history with git, then confirm the fixed rule fires, from the
 file on disk and in Splunk.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (the `Select-String` keeps only the interesting lines;
+**Do it.** In PowerShell, in `$HOME\soc-lab` (the `Select-String` keeps only the interesting lines;
 without it, `git log -p -- detections/suricata/lab.rules` shows everything and you press `q` to leave the
 pager):
 
@@ -763,7 +763,7 @@ whose user agent contains `MSIE 8.0`, at most once per host per hour, tagged wit
 
 **Do it.**
 
-1. In PowerShell, in `C:\Users\omara\soc-lab`, open the rules file:
+1. In PowerShell, in `$HOME\soc-lab`, open the rules file:
 
    ```powershell
    code detections\suricata\lab.rules
@@ -970,7 +970,7 @@ Zeek's `seen_bytes`. Two sensors, same file.
 
 ## Clean up
 
-When you finish, run in PowerShell in `C:\Users\omara\soc-lab`:
+When you finish, run in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 06

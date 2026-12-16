@@ -17,7 +17,7 @@ your own.
 
 ## Tools
 
-- PowerShell in `C:\Users\omara\soc-lab`: `.\lab sigma check | convert | test`, `git`, `code`
+- PowerShell in `$HOME\soc-lab`: `.\lab sigma check | convert | test`, `git`, `code`
 - VS Code (every `.yml` rule is edited here, never in PowerShell)
 - Splunk Search & Reporting http://localhost:8000 (`admin` / `SocLab!2026`), time picker **All time**
 - KQL console http://localhost:5000/kql (paste the query, press Ctrl+Enter)
@@ -32,7 +32,7 @@ your own.
 1. Open PowerShell, go to the lab folder and start the lesson:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 09
    ```
 
@@ -40,7 +40,7 @@ your own.
    and the SOAR container that hosts the KQL console) and stops the others to save memory. It makes sure
    the scenario data is loaded and prints **Ready** with the URLs. Wait for **Ready**.
 
-2. Check what is running, still in PowerShell in `C:\Users\omara\soc-lab`:
+2. Check what is running, still in PowerShell in `$HOME\soc-lab`:
 
    ```powershell
    .\lab status
@@ -93,7 +93,7 @@ block, different fields must all match (AND). A list of values for one field mea
 **What we're going to do.** Open the "Office spawns a shell" rule, read every line, and run the SPL it
 becomes.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code detections\sigma\windows\process_creation\proc_creation_win_office_spawns_shell.yml
@@ -183,7 +183,7 @@ columns and picks the Defender table).
 **What we're going to do.** Lint and convert all rules, then compare the SPL and KQL of the "Renamed
 PsExec" rule, and run the KQL.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab sigma check
@@ -221,7 +221,7 @@ ok   lnx_sshd_bruteforce_correlation                         SPL:yes KQL: -
 ok   proc_creation_win_renamed_psexec                        SPL:yes KQL:yes
 ...
 ok   win_system_psexec_service_install                       SPL:yes KQL:yes
-Wrote 22 SPL and 18 KQL queries to C:\Users\omara\soc-lab\detections\generated
+Wrote 22 SPL and 18 KQL queries to $HOME\soc-lab\detections\generated
 ``` Sigma: Renamed PsExec Execution  (proc_creation_win_renamed_psexec.yml, id a12388ac-e042-5e18-8842-6b41d958becf) | ATT&CK: T1569.002, T1036.003, T1021.002  level: high ```
 index=sysmon EventID=1 OriginalFileName="psexec.c" NOT (Image IN ("*\\PsExec.exe", "*\\PsExec64.exe"))
 // Sigma: Renamed PsExec Execution  (proc_creation_win_renamed_psexec.yml, id a12388ac-e042-5e18-8842-6b41d958becf)
@@ -282,7 +282,7 @@ field names (`TargetImage`, `GrantedAccess`). There, the plain Kusto backend wor
 **What we're going to do.** Read the mapping table at the top of `labctl\sigma.py`, then run the LSASS
 `process_access` rule's logic in KQL.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 Get-Content labctl\sigma.py -TotalCount 17
@@ -541,7 +541,7 @@ its own), and a **correlation rule** that counts the building block's hits per `
 **What we're going to do.** Read both rules, run the SPL the correlation converts to, and explain why
 one attack gives two rows.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code detections\sigma\linux\lnx_sshd_failed_password.yml
@@ -632,7 +632,7 @@ same check. A typo that makes a rule blind turns into a red **FAIL** before it r
 **What we're going to do.** Run the test on clean rules, then (on a throw-away branch) break the
 `wevtutil` rule, see the failure, and undo everything.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab sigma test
@@ -652,7 +652,7 @@ In **VS Code**, on line 9, change `'\wevtutil.exe'` to `'\wevtutil2.exe'` so the
     Image|endswith: '\wevtutil2.exe'
 ```
 
-Save (Ctrl+S). Back in **PowerShell**, in `C:\Users\omara\soc-lab`:
+Save (Ctrl+S). Back in **PowerShell**, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab sigma test
@@ -767,7 +767,7 @@ rules, make a fresh one in PowerShell with `[guid]::NewGuid()`.
 
 **What we're going to do.** Create the rule file, lint it, and convert all rules again.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`, make a branch and open a **new** file:
+**Do it.** In PowerShell, in `$HOME\soc-lab`, make a branch and open a **new** file:
 
 ```powershell
 git switch -c add-discovery-rule
@@ -799,7 +799,7 @@ author: SOC Lab student
 date: 2026-12-10
 ```
 
-Back in PowerShell, in `C:\Users\omara\soc-lab`:
+Back in PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab sigma check
@@ -815,7 +815,7 @@ Found 0 errors, 0 condition errors and 0 issues.
 ...
 ok   proc_creation_win_discovery_via_cmd_c                   SPL:yes KQL:yes
 ...
-Wrote 23 SPL and 19 KQL queries to C:\Users\omara\soc-lab\detections\generated
+Wrote 23 SPL and 19 KQL queries to $HOME\soc-lab\detections\generated
 ```
 
 If `sigma check` reports an error instead, the message names the file and the problem (often the
@@ -855,7 +855,7 @@ rule: any change that alters the number fails.
 **What we're going to do.** Run the test, look at the hits in Splunk and KQL, add the expectation line,
 and test again.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab sigma test --engine both
@@ -952,7 +952,7 @@ is the `file_event` log source.
 
 **What we're going to do.** Write a `file_event` rule, convert it, and check one hit per engine.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (still on your `add-discovery-rule` branch, or a
+**Do it.** In PowerShell, in `$HOME\soc-lab` (still on your `add-discovery-rule` branch, or a
 new one):
 
 ```powershell
@@ -1115,7 +1115,7 @@ catch everything alone. (Note the backdoor account's password in clear text: res
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 09

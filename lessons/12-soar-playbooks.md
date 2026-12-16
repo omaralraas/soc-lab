@@ -17,7 +17,7 @@ Microsoft Teams for the whole company, fix it, and write a new playbook of your 
 
 ## Tools
 
-- PowerShell, in the folder `C:\Users\omara\soc-lab`, and the lab launcher `.\lab`
+- PowerShell, in the folder `$HOME\soc-lab`, and the lab launcher `.\lab`
 - The SOAR web console http://localhost:5000 (pages: **Cases**, **Logs (KQL)**, **Playbooks**, **Send alerts**)
 - Splunk http://localhost:8000 (`admin` / `SocLab!2026`, time picker **All time**) and the KQL console http://localhost:5000/kql
 - VS Code, opened from PowerShell with `code <file>` (you will edit YAML files and create one small Python file)
@@ -31,7 +31,7 @@ Microsoft Teams for the whole company, fix it, and write a new playbook of your 
 1. Open **PowerShell** and start the lesson. Every `.\lab` command in this lesson is typed here:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 12
    ```
 
@@ -87,7 +87,7 @@ uses all three.) The first thing to notice is how many alerts arrive and how man
 **What we're going to do.** Fire every Splunk alert and every Sentinel analytics rule once, then look at
 the case queue.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`, run the two commands one after the other. The first
+**Do it.** In PowerShell, in `$HOME\soc-lab`, run the two commands one after the other. The first
 takes about 2 minutes, the second about 3.
 
 ```powershell
@@ -178,7 +178,7 @@ in an editor (VS Code) or read it in the browser.
 and learn every key.
 
 **Do it.** In the browser, open http://localhost:5000/playbooks and find **endpoint-compromise**. Or open
-the file in VS Code, from PowerShell in `C:\Users\omara\soc-lab`:
+the file in VS Code, from PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 code soar\playbooks\endpoint-compromise.yml
@@ -427,7 +427,7 @@ where the SOAR recorded the isolation.
 2. Open the case **Possible beaconing - regular connections to a rare external host**. It asks to isolate
    six workstations. Click **Reject**. (Step 6 explains why.)
 
-Then in PowerShell, in `C:\Users\omara\soc-lab`, look at the file the isolation was written to:
+Then in PowerShell, in `$HOME\soc-lab`, look at the file the isolation was written to:
 
 ```powershell
 Get-Content soar\state\containment.json
@@ -604,7 +604,7 @@ can be harmed (a **dry run**), and only then load it into the running SOAR.
 malicious, scope only hosts that talked to those IPs, and make the notification tell the truth. Then check
 the file, dry-run it on the beaconing alert, and restart the SOAR.
 
-**Do it.** First open the file in VS Code, from PowerShell in `C:\Users\omara\soc-lab`:
+**Do it.** First open the file in VS Code, from PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 code soar\playbooks\c2-beacon.yml
@@ -647,13 +647,13 @@ so that the step looks like this:
     with: {message: "C2 case {{ case.id }}: blocked {{ ctx.ti_hits | selectattr('type', 'equalto', 'ip') | selectattr('verdict', 'equalto', 'malicious') | map(attribute='value') | join(', ') or 'no IPs' }}"}
 ```
 
-Save with **Ctrl+S**. Now **check** the file. In PowerShell, in `C:\Users\omara\soc-lab` (one line):
+Save with **Ctrl+S**. Now **check** the file. In PowerShell, in `$HOME\soc-lab` (one line):
 
 ```powershell
 .\.venv\Scripts\python -c "from ai.assistant import _validate_playbook; from pathlib import Path; pb, errors = _validate_playbook(Path('soar/playbooks/c2-beacon.yml').read_text(encoding='utf-8')); print(errors or 'OK')"
 ```
 
-Next, create the dry-run helper once. In PowerShell, in `C:\Users\omara\soc-lab`:
+Next, create the dry-run helper once. In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code dryrun.py
@@ -663,7 +663,7 @@ VS Code opens an empty file. Paste this, then save with **Ctrl+S**:
 
 ```python
 # dryrun.py - run ONE playbook on ONE sample alert, in a throw-away SOAR.
-# Usage (PowerShell, in C:\Users\omara\soc-lab):
+# Usage (PowerShell, in $HOME\soc-lab):
 #   .\.venv\Scripts\python dryrun.py soar\playbooks\c2-beacon.yml beaconing
 # The case database and the simulated block/isolate lists go to a temporary folder,
 # so the real SOAR on http://localhost:5000 is not touched. Query steps DO run on Splunk/Kusto.
@@ -672,7 +672,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, r"C:\Users\omara\soc-lab")
+sys.path.insert(0, r"$HOME\soc-lab")
 import yaml  # noqa: E402
 
 from soar import actions  # noqa: E402
@@ -722,7 +722,7 @@ for f in sorted(tmp.glob("*.json")):
     print(f"{f.name}: {json.dumps(json.loads(f.read_text()), indent=None)[:300]}")
 ```
 
-Run the dry run, in PowerShell, in `C:\Users\omara\soc-lab`:
+Run the dry run, in PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\.venv\Scripts\python dryrun.py soar\playbooks\c2-beacon.yml beaconing
@@ -804,7 +804,7 @@ another name. You block the **registered domain** (`exfil-dns.test`) once.
 **What we're going to do.** Read the SOAR's block list, find the useless entries, change the `block_domains`
 step to block the base domain, and dry-run it on the DNS tunnel alert.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 Get-Content soar\state\blocklist.json
@@ -821,7 +821,7 @@ Then in VS Code (`code soar\playbooks\c2-beacon.yml`), replace the `- id: block_
 ```
 
 Save (**Ctrl+S**), check the file again with the same `_validate_playbook` command as in step 7, and run the
-dry run on the DNS tunnel sample. In PowerShell, in `C:\Users\omara\soc-lab`:
+dry run on the DNS tunnel sample. In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\.venv\Scripts\python dryrun.py soar\playbooks\c2-beacon.yml dns-tunnel
@@ -898,7 +898,7 @@ disable the new account, not to isolate the DC.
 **What we're going to do.** Create `privileged-group-change.yml`, check it, dry-run it on the Domain Admins
 alert, and run its two queries yourself.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`, create the file:
+**Do it.** In PowerShell, in `$HOME\soc-lab`, create the file:
 
 ```powershell
 code soar\playbooks\privileged-group-change.yml
@@ -957,7 +957,7 @@ steps:
     with: {message: "Privileged group change case {{ case.id }}: {{ steps.change.count }} change event(s); disabled {{ steps.new_member_logons.rows | map(attribute='TargetUserName') | unique | join(', ') }} after approval. Reset the password of the actor account."}
 ```
 
-Check it, in PowerShell, in `C:\Users\omara\soc-lab` (one line):
+Check it, in PowerShell, in `$HOME\soc-lab` (one line):
 
 ```powershell
 .\.venv\Scripts\python -c "from ai.assistant import _validate_playbook; from pathlib import Path; pb, errors = _validate_playbook(Path('soar/playbooks/privileged-group-change.yml').read_text(encoding='utf-8')); print(errors or 'OK')"
@@ -1171,7 +1171,7 @@ file back without losing your edited one?**
 
 <details><summary>Answer</summary>
 
-In PowerShell, in `C:\Users\omara\soc-lab`:
+In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git show HEAD:soar/playbooks/c2-beacon.yml | Set-Content -Encoding utf8 c2-beacon-original.yml
@@ -1199,7 +1199,7 @@ and Reject never does.
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 12

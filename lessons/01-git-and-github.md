@@ -14,7 +14,7 @@ the lab's own repository, including breaking a rule on purpose and watching the 
 
 ## Tools
 
-- PowerShell in `C:\Users\omara\soc-lab` (every `git` and `.\lab` command in this lesson is typed there)
+- PowerShell in `$HOME\soc-lab` (every `git` and `.\lab` command in this lesson is typed there)
 - VS Code, opened with `code <file>` from that same PowerShell window
 - `git`, `.\lab sigma convert`, `pytest` (`.\.venv\Scripts\python -m pytest`), the GitHub CLI `gh`
 - Splunk Search & Reporting (http://localhost:8000, time picker **All time**) for one search
@@ -28,7 +28,7 @@ the lab's own repository, including breaking a rule on purpose and watching the 
 1. In PowerShell, go to the lab folder and start the lesson:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 01
    ```
 
@@ -51,7 +51,7 @@ the lab's own repository, including breaking a rule on purpose and watching the 
 
 | Word | Meaning |
 |---|---|
-| **Repository (repo)** | A folder whose full history git tracks. `C:\Users\omara\soc-lab` is one. |
+| **Repository (repo)** | A folder whose full history git tracks. `$HOME\soc-lab` is one. |
 | **Commit** | A saved snapshot of the files, with an author, a date and a message. Identified by a **hash** such as `8601476`. |
 | **Branch** | A movable name for a line of commits. `main` is the branch everyone trusts. |
 | **Working tree** | The files as they are on disk right now, including changes not yet committed. |
@@ -73,7 +73,7 @@ reason SOCs keep detections in git.
 
 **What we're going to do.** List the commits, count them, and see who wrote them.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git log --oneline -5
@@ -129,7 +129,7 @@ rules?" you search the history instead of scrolling it.
 
 **What we're going to do.** Find the Sigma commit and count the files it changed.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git log --oneline --grep "Sigma rules"
@@ -198,7 +198,7 @@ you know which branch you are on. Otherwise your next commit could include somet
 
 **What we're going to do.** Ask git for the state of the working tree and the list of branches.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git status
@@ -241,7 +241,7 @@ you deliberately merge. On GitHub, every pull request is a branch.
 
 **What we're going to do.** Create a branch named `practice/encoded-powershell` and switch to it.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git switch -c practice/encoded-powershell
@@ -300,7 +300,7 @@ so). Remove the filter and the rule becomes noisy. A Sigma rule is the *source*;
 **What we're going to do.** Edit the rule's `condition` line in VS Code, regenerate the queries, and
 see which files changed.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`, open the rule in VS Code:
+**Do it.** In PowerShell, in `$HOME\soc-lab`, open the rule in VS Code:
 
 ```powershell
 code detections\sigma\windows\process_creation\proc_creation_win_powershell_encoded_command.yml
@@ -318,7 +318,7 @@ and change it to (keep the two leading spaces, leave the `filter_optional_sccm` 
   condition: all of selection_*
 ```
 
-Save with **Ctrl+S**. Back in **PowerShell**, in `C:\Users\omara\soc-lab`:
+Save with **Ctrl+S**. Back in **PowerShell**, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab sigma convert
@@ -333,7 +333,7 @@ ok   lnx_sshd_failed_password                                SPL:yes KQL: -
 ...
 ok   proc_creation_win_powershell_encoded_command            SPL:yes KQL:yes
 ...
-Wrote 22 SPL and 18 KQL queries to C:\Users\omara\soc-lab\detections\generated
+Wrote 22 SPL and 18 KQL queries to $HOME\soc-lab\detections\generated
 
 On branch practice/encoded-powershell
 Changes not staged for commit:
@@ -387,7 +387,7 @@ rule noisier (or blind), the number changes and the test fails *before* the chan
 
 **What we're going to do.** Run only the tests for this rule and read the failure line by line.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (Splunk and Kusto must be up):
+**Do it.** In PowerShell, in `$HOME\soc-lab` (Splunk and Kusto must be up):
 
 ```powershell
 .\.venv\Scripts\python -m pytest tests/test_detections.py -k encoded -q
@@ -515,7 +515,7 @@ safe.
 
 **What we're going to do.** Restore the rule and the three generated files, then prove the tree is clean.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git restore detections/sigma stacks/splunk/apps/soclab/default/savedsearches.conf detections/generated
@@ -563,7 +563,7 @@ must not change, and the tests prove it.
 **What we're going to do.** Add an ATT&CK reference and a false positive to the rule, regenerate, lint
 and test.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code detections\sigma\windows\process_creation\proc_creation_win_powershell_encoded_command.yml
@@ -583,7 +583,7 @@ references:
   - https://attack.mitre.org/techniques/T1027/
 ```
 
-Save (**Ctrl+S**). Back in **PowerShell**, in `C:\Users\omara\soc-lab`:
+Save (**Ctrl+S**). Back in **PowerShell**, in `$HOME\soc-lab`:
 
 ```powershell
 .\lab sigma convert
@@ -596,7 +596,7 @@ git status --short
 
 ```text
 ...
-Wrote 22 SPL and 18 KQL queries to C:\Users\omara\soc-lab\detections\generated
+Wrote 22 SPL and 18 KQL queries to $HOME\soc-lab\detections\generated
 
 Parsing Sigma rules
 Checking Sigma rules
@@ -641,7 +641,7 @@ line, then *why*. Commits are authored by you; do not add co-author lines you di
 
 **What we're going to do.** Stage the rule, commit it with a summary and a body, and inspect the commit.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git add detections/sigma/windows/process_creation/proc_creation_win_powershell_encoded_command.yml
@@ -696,7 +696,7 @@ has the old commit must force-update. For a commit that is already shared, you a
 
 **What we're going to do.** Amend the last commit's message and check the log.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git commit --amend -m "Document Intune as a false positive for the encoded PowerShell rule" -m "Adds the ATT&CK T1027 reference so analysts can read about obfuscated PowerShell."
@@ -753,7 +753,7 @@ merged pull request on GitHub. Afterwards, the branch name is no longer needed.
 **What we're going to do.** Switch to `main`, merge with a merge commit, look at the graph, delete the
 branch.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git switch main
@@ -813,7 +813,7 @@ request...) and *what* to run (jobs made of steps). If any step fails, the push 
 **What we're going to do.** List the jobs in the CI file, find the one that only runs on `main`, and
 find the check that catches a forgotten `lab sigma convert`.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 Select-String -Path .github\workflows\ci.yml -Pattern '^  [a-z]+-[a-z-]+:$', 'if: ', 'exit-code'
@@ -876,7 +876,7 @@ personal state, secrets. Committing them bloats the repo, breaks other people's 
 
 **What we're going to do.** Ask git which `.gitignore` line ignores four example paths.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 git check-ignore -v data/out/scenario.json .venv/pyvenv.cfg soar/state/cases.db samples/decoded/x
@@ -933,7 +933,7 @@ a plan: check you are logged in, and write down the exact commands.
 
 **What we're going to do.** Check the GitHub CLI login, then read (not run) the push commands.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 gh auth status
@@ -1055,7 +1055,7 @@ that difference is what fails the CI job.
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 01

@@ -17,7 +17,7 @@ attack.
 
 ## Tools
 
-- PowerShell in `C:\Users\omara\soc-lab` (every `.\lab`, `git`, `docker` and `code` command)
+- PowerShell in `$HOME\soc-lab` (every `.\lab`, `git`, `docker` and `code` command)
 - The Wazuh dashboard https://localhost:8443 (`admin` / `SecretPassword`)
 - The lab's Python prompt, started with `.\.venv\Scripts\python` (for `alerts()` and `logtest()`)
 - VS Code, opened from PowerShell with `code` followed by a file path (the path is always given)
@@ -33,7 +33,7 @@ attack.
 1. Open PowerShell, go to the lab folder and start the lesson:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 08
    ```
 
@@ -41,7 +41,7 @@ attack.
    save memory. It also prepares the data: if Wazuh has no lab alerts yet, it replays the scenario's
    logs into Wazuh. When it is done it prints **Ready** and the URLs. Wait for **Ready**.
 
-2. Check what is running, still in PowerShell in `C:\Users\omara\soc-lab`:
+2. Check what is running, still in PowerShell in `$HOME\soc-lab`:
 
    ```powershell
    .\lab status
@@ -59,13 +59,13 @@ attack.
    with `.\lab up splunk` (it keeps its data, it only starts the container), or skip those cross-checks.
 
 3. Check that the replayed alerts are there. Several steps use the lab's **Python prompt**. In
-   PowerShell, in `C:\Users\omara\soc-lab`, type:
+   PowerShell, in `$HOME\soc-lab`, type:
 
    ```powershell
    .\.venv\Scripts\python
    ```
 
-   The prompt changes from `PS C:\Users\omara\soc-lab>` to `>>>`. You are now typing Python, not
+   The prompt changes from `PS $HOME\soc-lab>` to `>>>`. You are now typing Python, not
    PowerShell. Type these two lines at the `>>>` prompt, pressing Enter after each:
 
    ```python
@@ -87,11 +87,11 @@ attack.
 
    Your date will differ. Leave this Python prompt open: most steps use it. To leave
    Python later, type `exit()`. If you closed it, start it again with `.\.venv\Scripts\python` from
-   `C:\Users\omara\soc-lab` (Python must be started *in that folder*, or `from labctl...` fails with
+   `$HOME\soc-lab` (Python must be started *in that folder*, or `from labctl...` fails with
    `ModuleNotFoundError`).
 
 4. Three places to type things in this lesson. Keep them apart:
-   - **PowerShell** (`PS C:\Users\omara\soc-lab>`): commands such as `.\lab wazuh rules`.
+   - **PowerShell** (`PS $HOME\soc-lab>`): commands such as `.\lab wazuh rules`.
    - **Python** (`>>>`): lines such as `alerts(...)`.
    - **VS Code**: the contents of a file, such as `<rule id="100230" level="12">`. A rule is never typed
      into PowerShell; PowerShell would answer `The '<' operator is reserved for future use.`
@@ -274,7 +274,7 @@ main configuration file.
 
 **What we're going to do.** Learn the level scale, then find the integration block and its threshold.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 Select-String -Path stacks\wazuh\config\wazuh_cluster\wazuh_manager.conf -Pattern "<integration>" -Context 0,5
@@ -332,7 +332,7 @@ against the right kind of event. That is faster and prevents accidental matches.
 
 **What we're going to do.** Open the lab's rule file and read the first three rules.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code detections\wazuh\local_rules.xml
@@ -634,8 +634,8 @@ of a file and prints the ones that reach level 5 or more.
 
 **What we're going to do.** Test the first 200 lines of the scenario's nginx access log.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (if you are at the `>>>` prompt, open a second
-PowerShell window and `cd C:\Users\omara\soc-lab` first). It sends the lines one by one and takes
+**Do it.** In PowerShell, in `$HOME\soc-lab` (if you are at the `>>>` prompt, open a second
+PowerShell window and `cd $HOME\soc-lab` first). It sends the lines one by one and takes
 **3-5 minutes**; let it finish:
 
 ```powershell
@@ -762,7 +762,7 @@ index=linux sourcetype=linux_secure "COMMAND="
 <!-- expect: /usr/bin/cp /tmp/img.php /var/www/html/uploads/img.php; apt-get upgrade -y nginx -->
 
 Then, in VS Code (the file `detections\wazuh\local_rules.xml` is still open from step 4; otherwise run
-`code detections\wazuh\local_rules.xml` in PowerShell in `C:\Users\omara\soc-lab`), go to the very end of
+`code detections\wazuh\local_rules.xml` in PowerShell in `$HOME\soc-lab`), go to the very end of
 the file (Ctrl+End), add an empty line, paste this block, and save (Ctrl+S):
 
 ```xml
@@ -777,7 +777,7 @@ the file (Ctrl+End), add an empty line, paste this block, and save (Ctrl+S):
 </group>
 ```
 
-Now, in PowerShell in `C:\Users\omara\soc-lab`, check the file and load it into the manager:
+Now, in PowerShell in `$HOME\soc-lab`, check the file and load it into the manager:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q tests\test_detections.py -k wazuh
@@ -883,7 +883,7 @@ the `</rule>` of 100230 and the final `</group>`. Save with Ctrl+S:
   </rule>
 ```
 
-In PowerShell, in `C:\Users\omara\soc-lab`:
+In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q tests\test_detections.py -k wazuh
@@ -949,7 +949,7 @@ with `firewall-drop` (an iptables DROP rule) for 600 seconds. `location` says *w
 **What we're going to do.** Read the active-response block, then find the "blocked" alert **651** and
 the "unblocked" alert **652** from the replay.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 Select-String -Path stacks\wazuh\config\wazuh_cluster\wazuh_manager.conf -Pattern "<active-response>" -Context 1,5
@@ -1020,7 +1020,7 @@ rule **100220** is its child and escalates a new script in the upload folder to 
 **What we're going to do.** Run the attack, prove the active response blocked attacker1 *on web01*, and
 find the alerts for attacker2's webshell.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (the first run builds images, about 5 minutes in total):
+**Do it.** In PowerShell, in `$HOME\soc-lab` (the first run builds images, about 5 minutes in total):
 
 ```powershell
 .\lab wazuh attack
@@ -1126,7 +1126,7 @@ Wazuh's `integratord` service, so failures are logged, not raised.
 
 **What we're going to do.** Read the script, then read the integration log inside the manager.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`:
+**Do it.** In PowerShell, in `$HOME\soc-lab`:
 
 ```powershell
 code stacks\wazuh\integrations\custom-soclab-soar.py
@@ -1260,7 +1260,7 @@ has no agent in the replay. With a real agent on WEB-01 (step 13) the block land
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 08

@@ -32,7 +32,7 @@ servers, DNS paths.
 1. **Start this lesson's services.** Open PowerShell, go to the lab folder and run:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 05
    ```
 
@@ -925,7 +925,7 @@ inside the Zeek Docker image, with the log folder mounted **read-only**.
 
 **What we're going to do.** Count connections per client, server, port and service, and show the top five.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (type it as one line; Docker must be running):
+**Do it.** In PowerShell, in `$HOME\soc-lab` (type it as one line; Docker must be running):
 
 ```powershell
 docker run --rm -v "${PWD}\data\out\network\zeek-tsv:/logs:ro" zeek/zeek:8.0 sh -c "cat /logs/conn.log | zeek-cut id.orig_h id.resp_h id.resp_p service | sort | uniq -c | sort -rn | head -5"
@@ -982,7 +982,7 @@ counts things per key over a time window and fires when a threshold is crossed.
 **What we're going to do.** Open the script, find what it counts, over what window, and at what threshold,
 then decide how to catch a slower tunnel.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab`, open the file in VS Code:
+**Do it.** In PowerShell, in `$HOME\soc-lab`, open the file in VS Code:
 
 ```powershell
 code detections\zeek\dns-tunnel.zeek
@@ -1038,7 +1038,7 @@ event dns_request(c: connection, msg: dns_msg, query: string, qtype: count, qcla
   threshold at all.
 
 To try a change: edit the `&redef` constants, save, run `.\lab network --no-rita` in PowerShell in
-`C:\Users\omara\soc-lab` (it re-runs Zeek and Suricata on the pcap; it takes a few minutes), then read
+`$HOME\soc-lab` (it re-runs Zeek and Suricata on the pcap; it takes a few minutes), then read
 `data\out\network\zeek\notice.log`.
 
 **The command, piece by piece.**
@@ -1144,7 +1144,7 @@ a cheap, strong hunt.
 
 ## Clean up
 
-When you finish, run in PowerShell in `C:\Users\omara\soc-lab`:
+When you finish, run in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 05

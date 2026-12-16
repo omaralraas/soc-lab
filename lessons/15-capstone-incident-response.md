@@ -19,7 +19,7 @@ interview.
 
 ## Tools
 
-- PowerShell, in the folder `C:\Users\omara\soc-lab`, and the lab launcher `.\lab`
+- PowerShell, in the folder `$HOME\soc-lab`, and the lab launcher `.\lab`
 - Splunk http://localhost:8000 (`admin` / `SocLab!2026`, time picker **All time**)
 - The KQL console http://localhost:5000/kql and the SOAR http://localhost:5000
 - Wazuh dashboard https://localhost:8443 (`admin` / `SecretPassword`)
@@ -39,7 +39,7 @@ report: they contain the answers (step 15 uses them to check your work).
 1. Open **PowerShell** and start the lesson. Every `.\lab` command in this lesson is typed here:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 15
    ```
 
@@ -114,7 +114,7 @@ with the first malicious event gives the **dwell time**.
 **What we're going to do.** Send the Splunk and Sentinel alerts into the SOAR, then list the Defender alerts
 in time order to find the very first one.
 
-**Do it.** In PowerShell, in `C:\Users\omara\soc-lab` (about 2 and 3 minutes):
+**Do it.** In PowerShell, in `$HOME\soc-lab` (about 2 and 3 minutes):
 
 ```powershell
 .\lab alerts splunk
@@ -941,7 +941,7 @@ your plan needs, reject what would hurt, and write the rest of the plan.
 you are unsure). Approve: WS-FIN-07 isolation (the nltest case), the password-spray case (disable a.okafor),
 the SSH and webshell cases (disable `deploy`, isolate WEB-01). Reject: "Possible beaconing" (six
 workstations) and the DC01 isolation. Then list what was recorded, in PowerShell in
-`C:\Users\omara\soc-lab`:
+`$HOME\soc-lab`:
 
 ```powershell
 Get-Content soar\state\containment.json
@@ -1077,7 +1077,7 @@ compare your facts with the lab's ground truth and with the worked report below.
 **Do it.** In VS Code, fill in every section of `INC-2026-1209-report.md` (in your Documents folder): executive
 summary, timeline, scope, IOCs, ATT&CK mapping, response actions, root cause, lessons learned, and the key
 queries from steps 1-14 as an appendix. When you are done, check your facts, in PowerShell in
-`C:\Users\omara\soc-lab`:
+`$HOME\soc-lab`:
 
 ```powershell
 .\lab facts
@@ -1287,7 +1287,7 @@ SSH passwords, DNS egress, Defender tampering, detection gaps and the beaconing 
 
 | Piece | What it does |
 |---|---|
-| `Copy-Item docs\templates\incident-report.md $HOME\Documents\...` | (Before you start) copies the template so the original stays clean. `$HOME` is `C:\Users\omara`. |
+| `Copy-Item docs\templates\incident-report.md $HOME\Documents\...` | (Before you start) copies the template so the original stays clean. `$HOME` is your user folder, e.g. `C:\Users\you`. |
 | `.\lab facts` | Prints the `facts` part of `data\out\scenario.json`: the ground truth of the scenario. |
 | `.\lab facts --all` | The whole scenario file, every generated event's metadata included. |
 | Report sections 1-9 | Follow [incident-report.md](../docs/templates/incident-report.md): summary, timeline, scope, IOCs, ATT&CK, actions, root cause, lessons learned, appendices. |
@@ -1373,7 +1373,7 @@ for 10:30 UTC and needs IT ops on the call. Separately, WEB-01 (webshell + miner
 
 ## Clean up
 
-When you are done with this lesson, in PowerShell in `C:\Users\omara\soc-lab`:
+When you are done with this lesson, in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 15

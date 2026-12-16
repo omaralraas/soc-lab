@@ -30,7 +30,7 @@ sign-in logs.
 1. **Start this lesson's services.** Open PowerShell, go to the lab folder and run the lesson command:
 
    ```powershell
-   cd C:\Users\omara\soc-lab
+   cd $HOME\soc-lab
    .\lab lesson start 04
    ```
 
@@ -71,7 +71,7 @@ sign-in logs.
    lab data was generated; the outputs below show it as `2026-12-09`. Your date may differ, but every
    time of day will be the same.
 
-> Prefer the terminal? Short queries also run from PowerShell in `C:\Users\omara\soc-lab`, wrapped in
+> Prefer the terminal? Short queries also run from PowerShell in `$HOME\soc-lab`, wrapped in
 > single quotes: `.\lab kql 'DeviceInfo | summarize Devices = dcount(DeviceName)'` prints `Devices 8`.
 > Queries with single quotes inside (for example `_GetWatchlist('Identities')`) are easier in the console.
 
@@ -1188,7 +1188,7 @@ who, from where, and what was run.
 
 ## Clean up
 
-When you finish (or want your memory back), run in PowerShell in `C:\Users\omara\soc-lab`:
+When you finish (or want your memory back), run in PowerShell in `$HOME\soc-lab`:
 
 ```powershell
 .\lab lesson stop 04
