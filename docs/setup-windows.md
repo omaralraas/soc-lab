@@ -5,8 +5,18 @@
 * Windows 11 (Home is fine), 16 GB RAM, about 25 GB free disk space for Docker images
 * **Docker Desktop** with the WSL2 backend
 * Python 3.11+ (`py -3.12`). The `.\lab` launcher creates its own `.venv` on first run.
-* Git (and the GitHub CLI `gh` for lesson 14)
-* Optional: an NVIDIA GPU for the local AI model (an RTX 3060 6 GB works well)
+* Git, VS Code, and the GitHub CLI `gh` (lessons 01 and 14)
+* Optional: an NVIDIA GPU with 6 GB or more for the free local AI model in lesson 13
+
+All of them install from PowerShell with `winget` (then restart the PC once, for Docker Desktop):
+
+```powershell
+winget install -e --id Docker.DockerDesktop
+winget install -e --id Git.Git
+winget install -e --id Python.Python.3.12
+winget install -e --id GitHub.cli
+winget install -e --id Microsoft.VisualStudioCode
+```
 
 ## 1. The hypervisor must be on
 
@@ -48,15 +58,18 @@ kernelCommandLine = sysctl.vm.max_map_count=262144
 `max_map_count` is required by the Wazuh indexer (OpenSearch). After editing, run `wsl --shutdown`
 and restart Docker Desktop. `.\lab doctor` checks both settings.
 
-## 3. First run
+## 3. Download the lab and run it
 
 ```powershell
-cd $HOME\soc-lab
+cd $HOME
+git clone https://github.com/omaralraas/soc-lab.git
+cd soc-lab
 .\lab doctor
-.\lab start splunk
+.\lab lesson start 00
 ```
 
-The first `start` pulls images (Splunk is about 8 GB, Kusto about 5 GB, Wazuh about 8 GB, Zeek/Suricata about
+`.\lab doctor` checks Docker, memory, ports and images, and fixes nothing behind your back: it says what
+to change. The first start pulls images (Splunk is about 8 GB, Kusto about 5 GB, Wazuh about 8 GB, Zeek/Suricata about
 1.5 GB). It also downloads the ET Open Suricata rules once.
 
 ## 4. PowerShell notes
