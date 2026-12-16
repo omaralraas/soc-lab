@@ -23,16 +23,35 @@ workspace; see [docs/sentinel-cloud-optional.md](docs/sentinel-cloud-optional.md
 
 ## Quick start (Windows)
 
-Prerequisites: Docker Desktop running ("Engine running"), about 25 GB free disk space, and 16 GB RAM.
-See [docs/setup-windows.md](docs/setup-windows.md) for the hypervisor/VirtualBox boot-menu tip.
+**You need:** Windows 11 (Home is fine), 16 GB RAM, about 25 GB free disk space, and
+**Docker Desktop**, **Git** and **Python 3.11+**. No prior SOC experience: lesson 00 starts from zero.
 
-```powershell
-cd $HOME\soc-lab
-.\lab doctor              # checks Docker, memory, ports, images (first run creates .venv)
-.\lab lesson start 00     # starts exactly what lesson 00 needs and prepares its data (~5 min the first time)
-```
+1. Install the tools, if you don't have them yet (then restart the PC once, for Docker Desktop):
 
-Then open [lessons/00-setup-and-tour.md](lessons/00-setup-and-tour.md).
+   ```powershell
+   winget install -e --id Docker.DockerDesktop
+   winget install -e --id Git.Git
+   winget install -e --id Python.Python.3.12
+   ```
+
+2. Give Docker enough memory: create `$HOME\.wslconfig` as shown in
+   [docs/setup-windows.md](docs/setup-windows.md#2-give-docker-enough-memory-userprofilewslconfig),
+   then open Docker Desktop and wait for **Engine running**.
+
+3. Download the lab and start lesson 00, in PowerShell:
+
+   ```powershell
+   cd $HOME
+   git clone https://github.com/omaralraas/soc-lab.git
+   cd soc-lab
+   .\lab doctor              # checks Docker, memory, ports and images (the first run creates .venv)
+   .\lab lesson start 00     # starts exactly what lesson 00 needs (~5-15 min the first time: image downloads)
+   ```
+
+4. Open [lessons/00-setup-and-tour.md](lessons/00-setup-and-tour.md) and follow it.
+
+On **Linux**, see [docs/setup-linux.md](docs/setup-linux.md). If `.\lab doctor` reports a problem, it
+also says how to fix it; [docs/troubleshooting.md](docs/troubleshooting.md) covers the rest.
 
 ### One command in, one command out
 
@@ -52,8 +71,8 @@ On Linux/macOS/WSL use `./lab` instead of `.\lab`.
 
 ### Memory, and running stacks by hand
 
-Your laptop has 16 GB of RAM and Docker gets 10 GB. `lab lesson start` runs only what a lesson needs, so
-you rarely need these. To manage a stack yourself:
+The lab is built for a 16 GB PC with 10 GB given to Docker. `lab lesson start` runs only what a lesson
+needs, so you rarely need these. To manage a stack yourself:
 
 | Stack | RAM | Start | Stop |
 |---|---|---|---|
@@ -195,8 +214,8 @@ data/out/        generated data (git-ignored; rebuild with lab generate)
 `tests/expectations.yml` pins how many events each detection must find on the scenario.
 `.github/workflows/ci.yml` runs lint, Sigma, YARA and unit tests on every push. It also runs the
 detections against real Zeek, Suricata and Kusto engines (Splunk on `main`), and
-`wazuh.yml` tests the Wazuh rules. CI starts working once you push the repo to GitHub
-([lesson 14](lessons/14-detection-as-code-pytest-ci.md)).
+`wazuh.yml` tests the Wazuh rules. To run CI on your own changes, publish your copy to your own
+GitHub repo ([lesson 14](lessons/14-detection-as-code-pytest-ci.md)).
 
 ## When something breaks
 
