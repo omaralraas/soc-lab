@@ -423,6 +423,15 @@ sender, sender IP, subject, attachment hash, recipients, and delivery status.
 ```
 <!-- expect: Delivered; FilteredAsSpam; Junk folder -->
 
+The counts don't say *who* is where. One row per recipient does:
+
+```spl
+`email` SenderAddress="payroll-notice@meridian-freight-hr.test"
+| table RecipientAddress Status DeliveryLocation
+| sort RecipientAddress
+```
+<!-- expect: l.moreau@meridianfreight.com; FilteredAsSpam; s.ibrahim@meridianfreight.com -->
+
 **What you should see.**
 
 ```text
@@ -435,6 +444,13 @@ payroll-notice@meridian-freight-hr.test  198.51.100.140  ACTION REQUIRED: Q4 Pay
 Status          DeliveryLocation  count
 Delivered       Inbox             4
 FilteredAsSpam  Junk folder       1
+
+RecipientAddress                 Status          DeliveryLocation
+d.whitfield@meridianfreight.com  Delivered       Inbox
+j.harlow@meridianfreight.com     Delivered       Inbox
+l.moreau@meridianfreight.com     FilteredAsSpam  Junk folder
+p.nakamura@meridianfreight.com   Delivered       Inbox
+s.ibrahim@meridianfreight.com    Delivered       Inbox
 ```
 
 **What just happened.**
@@ -444,8 +460,10 @@ FilteredAsSpam  Junk folder       1
 - Subject "ACTION REQUIRED: Q4 Payroll Adjustment - review before Friday", attachment
   `Q4_Payroll_Adjustment.xlsm` (`.xlsm` = Excel *with macros*), SHA256
   `f709218d3ab670365d9e7c79e7f2bd05a194150b3c5e2e44855c3ef51c89bdf0`.
-- **5 finance recipients**: j.harlow, p.nakamura, d.whitfield, s.ibrahim (**4 in the Inbox**) and
-  l.moreau (Junk folder).
+- **5 finance recipients** (the `recipients` column of the second search): j.harlow, p.nakamura,
+  d.whitfield, s.ibrahim (**4 in the Inbox**) and l.moreau (Junk folder). The third search only counts
+  them; the fourth shows who is where. That per-person list is what you hand to the email team, so they
+  can purge the message from those exact mailboxes.
 
 The other three inbox recipients are still at risk until the email is purged: scoping is not finished
 when you find patient zero.
@@ -459,7 +477,8 @@ when you find patient zero.
 | `rename "X{}" AS attachment` | Give the array fields simple names. |
 | `values(RecipientAddress) AS recipients` | The list of distinct recipients. |
 | `by SenderAddress FromIP Subject attachment sha256` | One row per distinct email. |
-| `stats count by Status DeliveryLocation` | Where the copies ended up. |
+| `stats count by Status DeliveryLocation` | Where the copies ended up (counts only). |
+| `table RecipientAddress Status DeliveryLocation` | One row per recipient: who got it, and where it landed. |
 
 **How this leads to the next step.** The macro downloaded `a.ps1` from one domain and the implant
 called another. Are those domains, and the implant's hash, known to threat intel?
