@@ -1,5 +1,12 @@
 # SOC Lab: Meridian Freight
 
+[![CI](https://github.com/omaralraas/soc-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omaralraas/soc-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[![Watch the 20-second demo](docs/media/demo.jpg)](docs/media/demo.mp4)
+
+*Click the image to watch the 20-second demo.*
+
 A free, local, hands-on lab for **SOC alert triage, threat hunting, detection engineering and
 incident response**. One realistic day at a fictional freight company hides three intrusions.
 You investigate them with the same tools real SOCs use:
@@ -220,3 +227,16 @@ GitHub repo ([lesson 14](lessons/14-detection-as-code-pytest-ci.md)).
 ## When something breaks
 
 Start with `.\lab doctor`, then see [docs/troubleshooting.md](docs/troubleshooting.md).
+
+## License and third-party software
+
+The lab's own code, lessons, rules and data generator are under the [MIT License](LICENSE).
+
+The lab downloads and runs other projects in Docker: Splunk Enterprise, Microsoft's Kusto emulator,
+Wazuh, Zeek, Suricata with the ET Open rules, RITA with ClickHouse, and optionally Ollama with an open
+model. Each one keeps its own license, and running it means accepting that license (Splunk's and the
+Kusto emulator's are accepted in their compose files). The Wazuh configuration in `stacks/wazuh/` is
+adapted from the official `wazuh-docker` project.
+
+Everything in the scenario is fictional: Meridian Freight, its people, hosts, domains and IP addresses
+(RFC 5737 documentation ranges, `.test` domains). The "malware" samples are harmless look-alikes.
