@@ -666,8 +666,9 @@ you would use to publish it and to ship every future rule.
 
 ### Step 10 - The GitHub flow (when you decide to publish)
 
-**The idea.** The lab has **not** been pushed to GitHub yet: `git remote -v` prints nothing. Publishing it
-is your decision (it becomes your portfolio), so this step only explains the flow. In a team, nobody
+**The idea.** You cloned the lab from GitHub, so your folder has one **remote** called `origin`: the
+lab's public repository. To practise the team flow, you publish your copy to **your own** GitHub repo.
+That is your decision (it can become part of your portfolio), so this step only explains the flow. In a team, nobody
 pushes to `main` directly: you work on a **branch**, push it, open a **pull request**, CI runs, someone
 reviews, and only then is it merged. **Branch protection** makes GitHub enforce that.
 
@@ -686,7 +687,8 @@ When you decide to publish (not now), the flow is, in PowerShell in `$HOME\soc-l
 ```powershell
 gh auth login
 git switch main
-gh repo create soc-lab --private --source . --remote origin --push
+git remote rename origin upstream
+gh repo create soc-lab-practice --private --source . --remote origin --push
 git switch -c detection/discovery-cmd-c
 .\lab sigma convert
 .\lab sigma test
@@ -698,16 +700,20 @@ gh pr checks --watch
 gh pr merge --squash --delete-branch
 ```
 
-**What you should see.** `git remote -v` prints **nothing** (no remote configured), and
-`git branch --show-current` prints the branch you are on, for example:
+**What you should see.** `git remote -v` prints the lab's repository, and `git branch --show-current`
+prints the branch you are on, for example:
 
 ```text
+origin  https://github.com/omaralraas/soc-lab.git (fetch)
+origin  https://github.com/omaralraas/soc-lab.git (push)
 practice/encoded-powershell
 ```
 
-**What just happened.** No remote means nothing has left your laptop. Read the flow line by line before
-you ever run it (table below). Two things to check first. **Private first**: make it public later, for
-your CV, after checking that nothing personal is in it, including the e-mail address in every commit
+**What just happened.** `origin` is where you downloaded the lab from. The flow first renames it to
+`upstream`, so you keep a link to the original (`git pull upstream main` fetches lab updates), and then
+creates your own repo as the new `origin`. Read the flow line by line before you ever run it (table
+below). Two things to check first. **Private first**: make it public later, for your CV, after checking
+that nothing personal is in your own commits, including their e-mail address
 (`git log --format="%an %ae" | Sort-Object -Unique` lists them; GitHub can give you a private
 "noreply" address). **Minutes**: private repos get a limited number of free Actions minutes per month,
 which is one more reason the heavy Splunk job runs only on `main`.
@@ -721,9 +727,10 @@ detection-as-code.
 
 | Piece | What it does |
 |---|---|
-| `git remote -v` | Lists remote repositories (none yet). |
+| `git remote -v` | Lists remote repositories: where this folder came from and where it pushes. |
 | `gh auth login` | Signs the GitHub CLI in to your account (once). |
-| `gh repo create soc-lab --private --source . --remote origin --push` | Creates a **private** GitHub repo from this folder, names the remote `origin`, pushes the current branch (`main`). |
+| `git remote rename origin upstream` | Keeps the original lab as `upstream`, freeing the name `origin` for your repo. |
+| `gh repo create soc-lab-practice --private --source . --remote origin --push` | Creates a **private** GitHub repo from this folder, names the remote `origin`, pushes the current branch (`main`). |
 | `git switch -c detection/discovery-cmd-c` | Creates a new branch for one change and switches to it. |
 | `.\lab sigma convert` / `.\lab sigma test` | Regenerates SPL/KQL from the Sigma rules / checks their hit counts on both engines. |
 | `git add ...` / `git commit -m "..."` | Stages the rule, generated files and expectation, and commits them with a message saying what and why. |
