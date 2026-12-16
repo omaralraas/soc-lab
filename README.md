@@ -3,9 +3,9 @@
 [![CI](https://github.com/omaralraas/soc-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omaralraas/soc-lab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[![Watch the 20-second demo](docs/media/demo.jpg)](docs/media/demo.mp4)
+![20-second demo of the lab](docs/media/demo.gif)
 
-*Click the image to watch the 20-second demo.*
+*The 20-second demo. With sound: [docs/media/demo.mp4](docs/media/demo.mp4) (click **Download raw file**).*
 
 A free, local, hands-on lab for **SOC alert triage, threat hunting, detection engineering and
 incident response**. One realistic day at a fictional freight company hides three intrusions.
