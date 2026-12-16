@@ -38,6 +38,7 @@ EXTRA: dict[str, set[str]] = {
 # preparation beyond "start the service and load its data"
 PREP: dict[str, list[str]] = {
     "04": ["sentinel_incidents"],
+    "11": ["sentinel_incidents"],         # SecurityAlert counts per provider
     "12": ["soar_reset"],
     "13": ["soar_reset"],
     "15": ["sentinel_incidents", "soar_reset"],
