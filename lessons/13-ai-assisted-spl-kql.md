@@ -43,8 +43,9 @@ trust it.
    query it writes on the real data. When it prints **Ready** followed by the URLs, you can continue.
 
    > **Prefer Claude?** The helper can use Claude instead of the local model (paid, and smarter). Sign in
-   > once with `ant auth login` (or set `ANTHROPIC_API_KEY`), then run `setx LAB_AI_BACKEND anthropic`
-   > and open a new PowerShell window. `lesson start 13` then skips the local model. Claude's answers
+   > once with `ant auth login`, then create a file named `.env` in the lab folder containing the line
+   > `LAB_AI_BACKEND=anthropic` (git ignores `.env`, so it stays private; an `ANTHROPIC_API_KEY=...` line
+   > there works instead of signing in). `lesson start 13` then skips the local model. Claude's answers
    > will be worded differently from the examples below, but every step works the same way.
 
 2. Check what is running, in the same PowerShell window:
