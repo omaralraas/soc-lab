@@ -495,18 +495,23 @@ Select-String -Path .github\workflows\ci.yml -Pattern "labctl|pytest|name:"
 32:      - name: Sigma lint
 34:      - name: Generated SPL/KQL and Splunk alerts are up to date with the Sigma rules
 36:          python -m labctl sigma convert
+39:      - name: YARA rules match every malicious sample and no benign one
 40:        run: python -m labctl yara
+41:      - name: Unit tests
 42:        run: pytest -m "not splunk and not kusto and not network and not wazuh and not ai and not rita"
 45:    name: Zeek + Suricata on the lab pcap
 56:      - run: pytest -m network
 59:    name: KQL detections on the Kusto engine (Sentinel / Defender tables)
 69:      - run: python -m labctl generate
+70:      - name: Zeek + Suricata (the answer keys query Zeek_*_CL / Suricata_CL)
 71:        run: python -m labctl network --no-rita
 73:      - run: python -m labctl load kusto
-74:      - run: pytest -m kusto
-76:        run: python -m labctl sentinel --no-soar
+74:      - name: Sentinel analytics rules all run (they fill SecurityAlert / SecurityIncident for the tests)
+75:        run: python -m labctl sentinel --no-soar
+76:      - run: pytest -m kusto
 79:    name: SPL detections on Splunk
 91:      - run: python -m labctl generate
+92:      - name: Zeek + Suricata (index=zeek / index=suricata are part of the answer keys)
 93:        run: python -m labctl network --no-rita
 95:      - run: python -m labctl load splunk
 96:      - run: pytest -m splunk
@@ -606,8 +611,8 @@ doesn't have.
 on. On your laptop Zeek and Suricata ran long ago (`lab network`), so their tables and indexes are full.
 A fresh CI machine only has what the workflow creates.
 
-**What we're going to do.** Find the commit that closed one such gap, see what would have failed without
-it, and find a second gap that is still open.
+**What we're going to do.** Find the commits that closed two such gaps and see what would have failed
+without them.
 
 **Do it.** In PowerShell, in `$HOME\soc-lab`:
 
@@ -619,6 +624,7 @@ git show 6b452d6 -- .github/workflows/ci.yml
 **What you should see.**
 
 ```text
+7bb17ee CI: run the Sentinel analytics rules before the KQL tests
 6b452d6 Run Zeek and Suricata before loading the engines in CI
 580597e Add GitHub Actions CI and fix lint findings
 ```
@@ -642,12 +648,13 @@ in CI, and every query on Zeek or Suricata data returned 0 rows there while pass
 example lesson 12's Zeek scoping search (step 6) and the Zeek DNS rules. The fix is one step before the
 load: `python -m labctl network --no-rita` (`--no-rita` skips the slow RITA import that no test needs).
 
-There is a second gap, still open. Look at the order in the KQL job: line 74 `pytest -m kusto` runs
-**before** line 76 `python -m labctl sentinel --no-soar`. The Sentinel analytics rules are what fill
-`SecurityIncident`. On your laptop that table has rows (`.\lab alerts sentinel`, or the lesson starts that
-create incidents), so a lesson block such as `SecurityIncident | summarize count() by Severity` passes;
-in CI it would return 0 rows and fail. The one-line fix: move the "Sentinel analytics rules all run" step
-above `pytest -m kusto`. Until then, lesson 15 marks its `SecurityIncident` query `kql norun`.
+The second gap was found the day the repo went public, when CI failed on a lesson 11 query. In the KQL
+job, `pytest -m kusto` used to run **before** `python -m labctl sentinel --no-soar`. The Sentinel analytics
+rules are what fill `SecurityAlert` and `SecurityIncident`. On a laptop those tables have rows (the lesson
+starts create incidents), so lesson 11's `SecurityAlert | summarize count() by ProviderName` passed there;
+in CI the rules hadn't run yet, the 26 `ASI Scheduled Alerts` rows were missing, and the test failed.
+`git show 7bb17ee -- .github/workflows/ci.yml` shows the fix: the Sentinel step moved above
+`pytest -m kusto`. (Lesson 15 still marks its `SecurityIncident` query `kql norun`, from before the fix.)
 
 **The command, piece by piece.**
 
@@ -657,7 +664,7 @@ above `pytest -m kusto`. Until then, lesson 15 marks its `SecurityIncident` quer
 | `git show 6b452d6 -- .github/workflows/ci.yml` | The change made by commit `6b452d6` to that file. |
 | `+` lines | Lines the commit added. |
 | `python -m labctl network --no-rita` | `lab network` without RITA: runs Zeek and Suricata on the pcap. |
-| `pytest -m kusto` before `labctl sentinel` | The ordering that makes `SecurityIncident` empty at test time. |
+| `pytest -m kusto` before `labctl sentinel` | The old ordering that left `SecurityAlert` / `SecurityIncident` empty at test time (fixed in `7bb17ee`). |
 
 **How this leads to the next step.** CI only runs once the repo is on GitHub. The last step is the flow
 you would use to publish it and to ship every future rule.
