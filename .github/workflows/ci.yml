@@ -71,9 +71,9 @@ jobs:
         run: python -m labctl network --no-rita
       - run: docker compose -f stacks/kusto/compose.yml up -d
       - run: python -m labctl load kusto
-      - run: pytest -m kusto
-      - name: Sentinel analytics rules all run
+      - name: Sentinel analytics rules all run (they fill SecurityAlert / SecurityIncident for the tests)
         run: python -m labctl sentinel --no-soar
+      - run: pytest -m kusto
 
   splunk-engine:
     name: SPL detections on Splunk
