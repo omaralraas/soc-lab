@@ -38,7 +38,17 @@ the lab's own repository, including breaking a rule on purpose and watching the 
 
 2. Check what is running: `.\lab status` should list `soclab-splunk` and `soclab-kusto` as `Up`.
 
-3. Two rules for this whole lesson:
+3. If you have never committed with git on this PC, tell git who you are (once per PC):
+
+   ```powershell
+   git config --global user.name "Your Name"
+   git config --global user.email "you@example.com"
+   ```
+
+   This name and e-mail go into every commit you make. To keep your real e-mail private, use the
+   "noreply" address GitHub shows under **Settings, Emails**.
+
+4. Two rules for this whole lesson:
    - **Commands go into PowerShell. File contents go into VS Code.** A line such as
      `condition: all of selection_*` is a line *of a file*. If you type it into PowerShell you get
      `condition:: The term 'condition:' is not recognized as a name of a cmdlet...` - that error means
@@ -102,7 +112,8 @@ bf34908 omaralraas Document the AI query helper in the README and module 13
 
 **What just happened.** Each line is one commit, newest first. The 7 characters at the start
 (`ffb0534`) are the short **hash**, the commit's unique ID. The repo had **42 commits** when this lesson
-was written (yours may have more). Every commit is authored by **omaralraas**: you.
+was written (yours may have more). These commits are by **omaralraas**, the lab's author. The commits you make in this lesson show your
+own name.
 
 Notice the messages: short, start with a verb ("Give", "Note", "Document"), and say what changed. That is
 the style to copy.
@@ -950,12 +961,13 @@ github.com
   - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
 ```
 
-**What just happened.** You are logged in as **omaralraas**, and the token has the `repo` and `workflow`
+**What just happened.** You are logged in (here as **omaralraas**; you'll see your own account), and the token has the `repo` and `workflow`
 scopes needed to create a repo and run workflows. The plan, for when you decide (**don't run these
 now**):
 
 ```powershell
-gh repo create soc-lab --private --source . --remote origin --push   # create a PRIVATE repo from this folder and push main
+git remote rename origin upstream                                      # keep the original lab as "upstream"
+gh repo create soc-lab-practice --private --source . --remote origin --push   # create YOUR private repo and push main
 gh run list --limit 5                                                # the CI runs triggered by the push
 gh run watch                                                         # follow a running workflow live
 gh workflow run CI --ref main                                        # start CI by hand (this also runs splunk-engine)
@@ -970,7 +982,8 @@ personal is in it.
 | Piece | What it does |
 |---|---|
 | `gh auth status` | Show which GitHub account the CLI uses and the token's permissions. |
-| `gh repo create soc-lab` | Create a repository named `soc-lab` on your account. |
+| `git remote rename origin upstream` | You cloned the lab, so `origin` points to the lab's repo. Rename it to free the name for yours. |
+| `gh repo create soc-lab-practice` | Create a repository named `soc-lab-practice` on your account. |
 | `--private` | Only you can see it. |
 | `--source .` | Use the current folder as the repo's content. |
 | `--remote origin` | Add the GitHub repo as a remote called `origin`. |
