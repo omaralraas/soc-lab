@@ -62,7 +62,7 @@ the lab's own repository, including breaking a rule on purpose and watching the 
 | Word | Meaning |
 |---|---|
 | **Repository (repo)** | A folder whose full history git tracks. `$HOME\soc-lab` is one. |
-| **Commit** | A saved snapshot of the files, with an author, a date and a message. Identified by a **hash** such as `8601476`. |
+| **Commit** | A saved snapshot of the files, with an author, a date and a message. Identified by a **hash** such as `38004a4`. |
 | **Branch** | A movable name for a line of commits. `main` is the branch everyone trusts. |
 | **Working tree** | The files as they are on disk right now, including changes not yet committed. |
 | **Staging (git add)** | Choosing which changes go into the next commit. |
@@ -94,24 +94,24 @@ git log --format="%h %an %s" -4
 **What you should see.**
 
 ```text
-ffb0534 Give the real commit hash in the git answer key instead of a placeholder
-f796e5f Note that the SOAR container needs a restart to load updated code
-bf34908 Document the AI query helper in the README and module 13
-599b5e2 Turn the AI into a lab-aware query helper
-423b181 Reject AI queries that invent their own data
+23ec978 Give the real commit hash in the git answer key instead of a placeholder
+404efbf Note that the SOAR container needs a restart to load updated code
+8f21f39 Document the AI query helper in the README and module 13
+ffcb0e5 Turn the AI into a lab-aware query helper
+5b9fdba Reject AI queries that invent their own data
 
 Lines Words Characters Property
 ----- ----- ---------- --------
    42
 
-ffb0534 omaralraas Give the real commit hash in the git answer key instead of a placeholder
-f796e5f omaralraas Note that the SOAR container needs a restart to load updated code
-bf34908 omaralraas Document the AI query helper in the README and module 13
-599b5e2 omaralraas Turn the AI into a lab-aware query helper
+23ec978 omaralraas Give the real commit hash in the git answer key instead of a placeholder
+404efbf omaralraas Note that the SOAR container needs a restart to load updated code
+8f21f39 omaralraas Document the AI query helper in the README and module 13
+ffcb0e5 omaralraas Turn the AI into a lab-aware query helper
 ```
 
 **What just happened.** Each line is one commit, newest first. The 7 characters at the start
-(`ffb0534`) are the short **hash**, the commit's unique ID. The repo had **42 commits** when this lesson
+(`23ec978`) are the short **hash**, the commit's unique ID. The repo had **42 commits** when this lesson
 was written (yours may have more). These commits are by **omaralraas**, the lab's author. The commits you make in this lesson show your
 own name.
 
@@ -144,16 +144,16 @@ rules?" you search the history instead of scrolling it.
 
 ```powershell
 git log --oneline --grep "Sigma rules"
-git show --stat 8601476
+git show --stat 38004a4
 ```
 
 **What you should see.** (The file list is trimmed.)
 
 ```text
-19770e0 Add curriculum modules 08-11: Wazuh, Sigma, YARA, MITRE ATT&CK
-8601476 Add 22 Sigma rules with SPL and KQL conversion tested on both engines
+5ce318a Add curriculum modules 08-11: Wazuh, Sigma, YARA, MITRE ATT&CK
+38004a4 Add 22 Sigma rules with SPL and KQL conversion tested on both engines
 
-commit 86014761f324bb8afa6b0d831ec907b86dab4811
+commit 38004a42c4aa5b012105daece12104e193533a6c
 Author: omaralraas <your e-mail address>
 Date:   Thu Dec 10 04:32:45 2026 +0400
 
@@ -173,13 +173,13 @@ Date:   Thu Dec 10 04:32:45 2026 +0400
  67 files changed, 1438 insertions(+)
 ```
 
-**What just happened.** `--grep` found two commits: `19770e0` mentions Sigma rules in its longer
-description, but `8601476` is the one titled "Add 22 Sigma rules". Its `--stat` shows it touched **67
+**What just happened.** `--grep` found two commits: `5ce318a` mentions Sigma rules in its longer
+description, but `38004a4` is the one titled "Add 22 Sigma rules". Its `--stat` shows it touched **67
 files**: the 22 rules (`.yml`), their generated SPL (`.spl`) and KQL (`.kql`), the Splunk alerts file
 `savedsearches.conf`, the converter `labctl/sigma.py`, and `tests/expectations.yml` (the expected hit
 counts you meet in step 6). `+` bars show lines added.
 
-`8601476` is the real hash; copy it from *your* `git log` output (the first word of the line). Never
+`38004a4` is the real hash; copy it from *your* `git log` output (the first word of the line). Never
 type a placeholder such as `<hash>`: PowerShell answers `The '<' operator is reserved for future use.`
 If you prefer not to copy at all, let PowerShell look the hash up for you:
 
@@ -192,7 +192,7 @@ git show --stat (git log --format=%h --grep "Add 22 Sigma rules" -1)
 | Piece | What it does |
 |---|---|
 | `--grep "Sigma rules"` | Keep only commits whose message (title or body) contains this text. |
-| `git show 8601476` | Show one commit: header, message and changes. |
+| `git show 38004a4` | Show one commit: header, message and changes. |
 | `--stat` | Instead of the full changes, list files with a count of changed lines. |
 | `( ... )` | PowerShell runs the inner command first and uses its output as the argument. |
 | `--format=%h ... -1` | Print only the short hash of the first (newest) match. |
@@ -281,7 +281,7 @@ git switch -c practice/encoded-powershell
 ```
 
 ```text
-Deleted branch practice/encoded-powershell (was ffb0534).
+Deleted branch practice/encoded-powershell (was 23ec978).
 Switched to a new branch 'practice/encoded-powershell'
 ```
 
@@ -722,8 +722,8 @@ git log --oneline -3
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 90bb3aa Document Intune as a false positive for the encoded PowerShell rule
-ffb0534 Give the real commit hash in the git answer key instead of a placeholder
-f796e5f Note that the SOAR container needs a restart to load updated code
+23ec978 Give the real commit hash in the git answer key instead of a placeholder
+404efbf Note that the SOAR container needs a restart to load updated code
 ```
 
 **What just happened.** The commit now has the corrected message and a **new hash** (`90bb3aa` instead
@@ -786,16 +786,16 @@ Merge made by the 'ort' strategy.
 |\
 | * 90bb3aa Document Intune as a false positive for the encoded PowerShell rule
 |/
-* ffb0534 Give the real commit hash in the git answer key instead of a placeholder
-* f796e5f Note that the SOAR container needs a restart to load updated code
-* bf34908 Document the AI query helper in the README and module 13
+* 23ec978 Give the real commit hash in the git answer key instead of a placeholder
+* 404efbf Note that the SOAR container needs a restart to load updated code
+* 8f21f39 Document the AI query helper in the README and module 13
 ...
 
 Deleted branch practice/encoded-powershell (was 90bb3aa).
 ```
 
 **What just happened.** Read the graph from the top: `3d89baa` is the merge commit. Its two lines
-(`|\` and `|/`) show the branch leaving `ffb0534`, carrying `90bb3aa`, and joining back. `ort` is the
+(`|\` and `|/`) show the branch leaving `23ec978`, carrying `90bb3aa`, and joining back. `ort` is the
 name of git's merge strategy (just informational). `git branch -d` removed only the *name*; the commits
 are safely part of `main` now. `-d` refuses to delete a branch whose commits are not merged yet, which
 protects you from losing work.
@@ -998,7 +998,7 @@ the data those detections search: Windows and Sysmon telemetry.
 ## What you learned
 
 - `git log --oneline`, `--format`, `--grep` and `git show --stat` answer "who changed what, when, why".
-  The Sigma commit `8601476` touched 67 files.
+  The Sigma commit `38004a4` touched 67 files.
 - Always use real values: copy the hash from `git log`, or let `( ... )` look it up. `<...>` breaks PowerShell.
 - Commands go in PowerShell; file content goes in VS Code (`code <file>`).
 - Work on a branch (`git switch -c`), check with `git status` / `git diff --stat`, undo with `git restore`.
@@ -1018,10 +1018,10 @@ the data those detections search: Windows and Sysmon telemetry.
 
 ```powershell
 git log --oneline --grep "modules 00-03"
-git show --stat d9bc66f
+git show --stat e06908d
 ```
 
-`d9bc66f Add curriculum modules 00-03: setup, git, Windows telemetry, Splunk triage`; the last line of
+`e06908d Add curriculum modules 00-03: setup, git, Windows telemetry, Splunk triage`; the last line of
 `--stat` says `8 files changed, 1107 insertions(+)`.
 </details>
 
@@ -1049,7 +1049,7 @@ from background internet scanners.
 git log --oneline -- detections/sigma/windows/process_creation/proc_creation_win_powershell_encoded_command.yml
 ```
 
-Before this lesson only `8601476 Add 22 Sigma rules ...`; after it, your own commit too. `--` followed by
+Before this lesson only `38004a4 Add 22 Sigma rules ...`; after it, your own commit too. `--` followed by
 a path limits `git log` to commits that touched that path.
 </details>
 

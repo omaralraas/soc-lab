@@ -717,8 +717,8 @@ _time                          src_ip       dest_ip       dest_port  alert.signa
 2026-12-09T10:16:31.665+00:00  10.10.20.57  203.0.113.66  80         LAB Large upload to the internet (>1 MB from client in one connection)
 ```
 
-**What just happened.** Read git's output bottom-up: commit `7426bb7` **added** (`+`) rev 1, an `http`
-rule with `http.method; content:"POST"; stream_size:client,>,1000000`. Commit `44b9e6c` **removed** (`-`)
+**What just happened.** Read git's output bottom-up: commit `ba87258` **added** (`+`) rev 1, an `http`
+rule with `http.method; content:"POST"; stream_size:client,>,1000000`. Commit `5108a57` **removed** (`-`)
 it and **added** rev 2, a **`tcp`** rule on ports 80, 8080 and 443 with `stream_size:client,>,1000000` and
 no HTTP keywords.
 

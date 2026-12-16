@@ -613,14 +613,14 @@ it, and find a second gap that is still open.
 
 ```powershell
 git log --oneline -- .github/workflows/ci.yml
-git show 3982a11 -- .github/workflows/ci.yml
+git show 6b452d6 -- .github/workflows/ci.yml
 ```
 
 **What you should see.**
 
 ```text
-3982a11 Run Zeek and Suricata before loading the engines in CI
-83f4c14 Add GitHub Actions CI and fix lint findings
+6b452d6 Run Zeek and Suricata before loading the engines in CI
+580597e Add GitHub Actions CI and fix lint findings
 ```
 
 and the change (trimmed):
@@ -654,7 +654,7 @@ above `pytest -m kusto`. Until then, lesson 15 marks its `SecurityIncident` quer
 | Piece | What it does |
 |---|---|
 | `git log --oneline -- <file>` | Every commit that changed that file, one line each (short hash and message). |
-| `git show 3982a11 -- .github/workflows/ci.yml` | The change made by commit `3982a11` to that file. |
+| `git show 6b452d6 -- .github/workflows/ci.yml` | The change made by commit `6b452d6` to that file. |
 | `+` lines | Lines the commit added. |
 | `python -m labctl network --no-rita` | `lab network` without RITA: runs Zeek and Suricata on the pcap. |
 | `pytest -m kusto` before `labctl sentinel` | The ordering that makes `SecurityIncident` empty at test time. |
