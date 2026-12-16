@@ -51,11 +51,11 @@ VirtualBox 7.x also runs while the hypervisor is on, just slower.
 [wsl2]
 memory=10GB
 swap=8GB
-processors=12
 kernelCommandLine = sysctl.vm.max_map_count=262144
 ```
 
-`max_map_count` is required by the Wazuh indexer (OpenSearch). After editing, run `wsl --shutdown`
+Create the file in Notepad (`notepad $HOME\.wslconfig`) and paste the lines above. `memory=10GB` suits a
+16 GB PC. `max_map_count` is required by the Wazuh indexer (OpenSearch). After saving, run `wsl --shutdown`
 and restart Docker Desktop. `.\lab doctor` checks both settings.
 
 ## 3. Download the lab and run it
